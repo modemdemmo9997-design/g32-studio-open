@@ -167,7 +167,9 @@ function element(c) {
   if (!e) {
     const el = document.createElement(c.type === 'audio' ? 'audio' : 'video');
     el.src = media.get(c.media).url; el.playsInline = true; el.preload = 'auto';
-    el.onseeked = el.onloadeddata = () => { if (!playing) draw(); };
+    el.onseeked = () => { if (!playing) draw(); };
+    // Android บางรุ่นไม่ถอดเฟรมแรกจนกว่าจะเลื่อนตำแหน่ง
+    el.onloadeddata = () => { if (!playing) { if (!el.currentTime) el.currentTime = .001; draw(); } };
     e = { el }; els.set(c.id, e); wire(e);
   }
   return e;
@@ -509,6 +511,12 @@ async function geminiSubs(samples) {
   if (!res.ok) throw new Error(json.error?.message || res.status);
   return JSON.parse(json.candidates[0].content.parts.map(p => p.text || '').join(''));
 }
+// ตัวถอดเสียงที่ฝึกมาเพื่อภาษาไทย: รุ่นเบาสำหรับมือถือ รุ่นแม่นสำหรับคอม
+const WHISPER = { light: 'supersuphot/distill-whisper-th-small-timestamped', accurate: 'phagehunter/whisper-th-small-onnx' };
+function whisperModel() {
+  const saved = localStorage.getItem('g32-whisper');
+  return Object.values(WHISPER).includes(saved) ? saved : nativeApp() ? WHISPER.light : WHISPER.accurate;
+}
 let sttWorker = null;
 function localSubs(samples, language) {
   return new Promise((res, rej) => {
@@ -520,13 +528,15 @@ function localSubs(samples, language) {
       if (data.error) return stop(data.error);
       res(data.chunks.map(x => ({ start: x.timestamp[0], end: x.timestamp[1] ?? samples.length / 16000, text: x.text.trim() })));
     };
-    sttWorker.postMessage({ samples, language, model: localStorage.getItem('g32-whisper') || 'onnx-community/whisper-base' });
+    sttWorker.postMessage({ samples, language, model: whisperModel() });
   });
 }
 function shortLines(subs) {
   const out = [];
   for (const s of subs) {
-    const start = Number(s.start), end = Number(s.end), text = String(s.text || '').trim();
+    const start = Number(s.start), end = Number(s.end);
+    // ตัวถอดเสียงบางครั้งวนซ้ำตัวเดิมยาวๆ จึงยุบเหลือสองรอบ
+    const text = String(s.text || '').replace(/(.{1,12}?)\1{4,}/g, '$1$1').trim();
     if (!(end > start) || !text) continue;
     const words = segmenter ? [...segmenter.segment(text)].map(x => x.segment) : text.split(/(\s+)/);
     const lines = [''];
@@ -538,8 +548,8 @@ function shortLines(subs) {
 }
 async function transcribe(c, engine, language = 'th') {
   if (!c || !['video', 'audio'].includes(c.type)) throw new Error('เลือกคลิปที่มีเสียงพูดก่อน');
-  engine = engine || localStorage.getItem('g32-stt') || 'local';
-  pause(); busy('กำลังถอดเสียงเป็นซับ');
+  engine = engine || localStorage.getItem('g32-stt') || (localStorage.getItem('g32-key-gemini') ? 'gemini' : 'local');
+  pause(); await flush(); busy('กำลังถอดเสียงเป็นซับ');
   try {
     const { samples, len } = await speechAudio(c);
     const subs = shortLines(engine === 'gemini' ? await geminiSubs(samples) : await localSubs(samples, language));

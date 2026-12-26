@@ -32,6 +32,7 @@ const fs = require('fs');
       return (await transcribe(S.clips[S.clips.length - 1], 'local')).map(x => x.text);
     });
     console.log('subtitles', lines);
+    assert(lines.length, 'no subtitles');
     await shot('5-subtitles.png');
     page.evaluate(() => exportVideo()).catch(e => console.log('export', e.message));
     await wait(30000);

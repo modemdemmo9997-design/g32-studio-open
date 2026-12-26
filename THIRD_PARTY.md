@@ -9,7 +9,9 @@
 | Capacitor | MIT | https://github.com/ionic-team/capacitor |
 | Transformers.js | Apache-2.0 | https://github.com/huggingface/transformers.js |
 | ONNX Runtime | MIT | https://github.com/microsoft/onnxruntime |
-| Whisper (โหลดตอนใช้งานครั้งแรก) | MIT / Apache-2.0 | https://github.com/openai/whisper |
+| ตัวถอดเสียง biodatlab/whisper-th-small-combined (โหลดตอนใช้ครั้งแรก) | Apache-2.0 | https://huggingface.co/phagehunter/whisper-th-small-onnx |
+| ตัวถอดเสียง biodatlab/distill-whisper-th-small (โหลดตอนใช้ครั้งแรก) | MIT | https://huggingface.co/supersuphot/distill-whisper-th-small-timestamped |
+| Whisper | MIT | https://github.com/openai/whisper |
 | IBM Plex Sans Thai | OFL-1.1 | https://github.com/IBM/plex |
 
 ซอร์สโค้ดของ G32 Studio เองใช้ Apache-2.0

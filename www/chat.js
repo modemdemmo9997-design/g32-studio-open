@@ -210,7 +210,8 @@ async function showMcp(state) {
   $('#mcpConfig').textContent = `Claude Code\nclaude mcp add --transport http g32 ${state.url}\n\nGemini CLI (settings.json)\n${JSON.stringify({ mcpServers: { g32: { httpUrl: state.url } } }, null, 1)}\n\nClaude Desktop (ต้องมี Node.js)\n${JSON.stringify({ mcpServers: { g32: { command: 'npx', args: ['-y', 'mcp-remote', state.url] } } }, null, 1)}\n\nChatGPT หรือเว็บ Claude: เปิดอุโมงค์ https เช่น  ngrok http ${state.port}\nแล้วใส่ URL เป็น https://โดเมนของคุณ${new URL(state.url).pathname}`;
 }
 async function openSettings() {
-  for (const f of FIELDS) $('#s-' + f).value = setting(f, { stt: 'local', whisper: 'onnx-community/whisper-base', gen: 'gemini' }[f] || (f.startsWith('model-') ? PROVIDERS[f.slice(6)].model : ''));
+  for (const f of FIELDS) $('#s-' + f).value = setting(f, { stt: setting('key-gemini') ? 'gemini' : 'local', whisper: whisperModel(), gen: 'gemini' }[f] || (f.startsWith('model-') ? PROVIDERS[f.slice(6)].model : ''));
+  $('#s-whisper').value = whisperModel();
   if (window.g32native) { $('#mcpBox').hidden = false; showMcp(await window.g32native.mcp()); }
   $('#settings').showModal();
 }
