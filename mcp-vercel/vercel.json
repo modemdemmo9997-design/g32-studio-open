@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","rewrites":[{"source":"/mcp","destination":"/api/mcp"}],"name":"g32-personal-mcp"}
