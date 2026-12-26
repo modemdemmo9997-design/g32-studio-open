@@ -1,0 +1,59 @@
+{
+  "name": "g32-studio",
+  "version": "0.2.0",
+  "description": "G32 Studio video editor",
+  "author": "G32",
+  "license": "Apache-2.0",
+  "main": "electron/main.js",
+  "scripts": {
+    "postinstall": "node scripts/build.js",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@fontsource/ibm-plex-sans-thai": "^5.0.0",
+    "@huggingface/transformers": "^4.3.2",
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.28.0"
+  },
+  "build": {
+    "appId": "com.g32.studio",
+    "productName": "G32 Studio",
+    "files": [
+      "LICENSE",
+      "NOTICE",
+      "electron/**",
+      "www/**"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "G32-Studio-Setup.exe",
+      "oneClick": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "G32 Studio",
+      "installerLanguages": [
+        "th_TH"
+      ],
+      "language": "1054"
+    },
+    "portable": {
+      "artifactName": "G32-Studio-Portable.exe"
+    }
+  }
+}

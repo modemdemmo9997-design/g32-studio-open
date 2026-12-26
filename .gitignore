@@ -1,0 +1,8 @@
+node_modules/
+/android/
+/dist/
+/build/
+/bin/
+www/fonts/
+www/ort/
+www/stt-worker.js

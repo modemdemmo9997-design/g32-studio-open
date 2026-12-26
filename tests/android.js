@@ -1,0 +1,52 @@
+// ทดสอบ APK บนอีมูเลเตอร์ (รันใน GitHub Actions)
+const { _android } = require('playwright');
+const assert = require('assert');
+const fs = require('fs');
+
+(async () => {
+  fs.mkdirSync('shots', { recursive: true });
+  const [device] = await _android.devices();
+  await device.shell('am start -n com.g32.studio/.MainActivity');
+  const page = await (await device.webView({ pkg: 'com.g32.studio' }, { timeout: 120000 })).page();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => console.log('[app]', m.type(), m.text()));
+  const shot = name => device.screenshot({ path: `shots/${name}` });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    await page.waitForSelector('#splash', { state: 'detached', timeout: 120000 });
+    await shot('1-home.png');
+    await page.click('[data-new="9:16"]');
+    await wait(1000);
+    await shot('2-editor-empty.png');
+    const name = await page.evaluate(() => downloadLink('http://10.0.2.2:8000/test.mp4').then(m => m.name));
+    console.log('downloaded', name);
+    await wait(1500);
+    await shot('3-downloaded.png');
+    await page.click('#aiBtn');
+    await wait(500);
+    await shot('4-chat.png');
+    await page.click('#chat .close');
+    const lines = await page.evaluate(async () => {
+      await downloadLink('http://10.0.2.2:8000/speech.mp4');
+      return (await transcribe(S.clips[S.clips.length - 1], 'local')).map(x => x.text);
+    });
+    console.log('subtitles', lines);
+    await shot('5-subtitles.png');
+    page.evaluate(() => exportVideo()).catch(e => console.log('export', e.message));
+    await wait(30000);
+    await shot('6-share.png');
+    await device.shell('input keyevent 4');
+    await wait(2000);
+    await page.evaluate(() => document.querySelector('#homeBtn').click());
+    await wait(1500);
+    await shot('7-home-projects.png');
+    assert(!errors.length, errors.join('\n'));
+    console.log('ALL OK');
+  } catch (e) {
+    await shot('failed.png').catch(() => { });
+    throw e;
+  } finally {
+    await device.close();
+  }
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data: http: https:; worker-src 'self' blob:">
+<title>G32 Studio</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="splash"><i class="mark"></i><b>G32 Studio</b></div>
+<section id="home">
+ <div class="wrap">
+  <div class="top"><div class="brand"><i class="mark"></i><b>G32 Studio</b></div><button class="ico" data-settings data-i="key" title="ตั้งค่า" aria-label="ตั้งค่า"></button></div>
+  <h1>วันนี้จะตัดอะไร</h1>
+  <div class="new">
+   <button data-new="9:16"><i style="width:36px;height:64px"></i><b>แนวตั้ง</b><small>9:16</small></button>
+   <button data-new="16:9"><i style="width:64px;height:36px"></i><b>แนวนอน</b><small>16:9</small></button>
+   <button data-new="1:1"><i style="width:52px;height:52px"></i><b>จัตุรัส</b><small>1:1</small></button>
+  </div>
+  <div class="quick"><button id="homeImport" data-i="plus">เริ่มจากไฟล์ในเครื่อง</button>
+   <div id="homeLink" hidden><input id="homeUrl" placeholder="หรือวางลิงก์คลิปตรงนี้" aria-label="ลิงก์คลิป"><button id="homeLinkBtn" class="primary">โหลด</button></div></div>
+  <h2>โปรเจกต์ของคุณ</h2>
+  <p id="noProjects" class="note" hidden>ยังไม่มีโปรเจกต์ เลือกขนาดด้านบนเพื่อเริ่มงานแรก</p>
+  <ul id="projects"></ul>
+ </div>
+</section>
+<header>
+ <button id="homeBtn" class="ico" data-i="back" title="หน้าแรก" aria-label="หน้าแรก"></button>
+ <input id="pname" aria-label="ชื่อโปรเจกต์" maxlength="80">
+ <div class="pick" id="ratio" role="group" aria-label="สัดส่วนภาพ"><button data-v="9:16">9:16</button><button data-v="16:9">16:9</button><button data-v="1:1">1:1</button></div>
+ <span class="grow"></span>
+ <button id="undo" class="ico" data-i="undo" title="เลิกทำ (Ctrl+Z)" aria-label="เลิกทำ"></button>
+ <button id="keyBtn" class="ico" data-settings data-i="key" title="ตั้งค่า" aria-label="ตั้งค่า"></button>
+ <button id="export" class="primary">ส่งออก</button>
+</header>
+<main>
+ <aside id="bin">
+  <div class="head"><h2>คลังสื่อ</h2><button class="close ico" data-i="x" aria-label="ปิด"></button></div>
+  <label class="drop" data-i="plus"><span>นำเข้าไฟล์</span><small>วิดีโอ รูปภาพ เพลง</small><input id="file" type="file" multiple accept="video/*,audio/*,image/*"></label>
+  <div id="linkbox" hidden><input id="link" placeholder="วางลิงก์คลิป" aria-label="ลิงก์คลิป"><button id="linkBtn">โหลดจากลิงก์</button></div>
+  <ul id="media"></ul>
+ </aside>
+ <section id="stage"><canvas id="view" width="720" height="1280"></canvas>
+  <div id="empty"><h1>ไทม์ไลน์ยังว่าง</h1><p>เลือกวิดีโอ รูป หรือเพลงจากเครื่อง</p><button class="primary" id="start">เลือกไฟล์</button></div>
+ </section>
+ <aside id="inspect">
+  <div class="head"><h2>ปรับแต่ง</h2><button class="close ico" data-i="x" aria-label="ปิด"></button></div>
+  <div id="fields"></div>
+ </aside>
+ <aside id="chat">
+  <div class="head"><h2>ผู้ช่วย AI</h2><span class="grow"></span><button class="ico" data-settings data-i="key" aria-label="ตั้งค่า AI"></button><button class="close ico" data-i="x" aria-label="ปิด"></button></div>
+  <div class="pick" id="providers" role="group" aria-label="เลือกบริการ AI"><button data-v="claude">Claude</button><button data-v="gemini">Gemini</button><button data-v="openai">ChatGPT</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="ideas"><p class="note">พิมพ์สั่งเป็นภาษาไทยได้เลย เช่น</p><button>ทำซับไทยให้คลิปนี้</button><button>ดูคลิปแล้วตัดช่วงน่าเบื่อออก</button><button>ใส่ข้อความเปิดคลิปให้น่าสนใจ</button></div>
+  <form id="chatForm"><textarea id="ask" rows="2" placeholder="อยากให้ตัดต่ออะไร" aria-label="คำสั่ง"></textarea><button id="send" class="primary">ส่ง</button></form>
+ </aside>
+</main>
+<nav id="transport">
+ <div class="clock"><output id="time">00:00.0</output><span id="total">00:00.0</span></div>
+ <button id="play" data-i="play" aria-label="เล่น"></button>
+ <div class="tools">
+  <button id="split" data-i="split" title="ตัดตรงเส้นเล่น (S)">ตัด</button>
+  <button id="copy" data-i="copy">คัดลอก</button>
+  <button id="del" data-i="trash" title="ลบ (Delete)">ลบ</button>
+  <input id="zoom" type="range" min="12" max="160" value="50" aria-label="ซูมไทม์ไลน์">
+ </div>
+</nav>
+<section id="timeline"><div id="inner"><div id="ruler"></div><div id="lanes"></div><div id="head"></div></div></section>
+<footer>
+ <button data-open="bin" data-i="media">สื่อ</button>
+ <button id="addText" data-i="text">ข้อความ</button>
+ <button id="sub" data-i="sub">ซับไทย</button>
+ <button id="aiBtn" data-i="chat">ผู้ช่วย AI</button>
+ <button data-open="inspect" data-i="adjust">ปรับแต่ง</button>
+</footer>
+<dialog id="settings"><form method="dialog">
+ <h2>ตั้งค่า</h2>
+ <p class="note">API key เก็บไว้ในเครื่องนี้ และส่งให้บริการเจ้าของคีย์เท่านั้น ใส่เฉพาะเจ้าที่จะใช้</p>
+ <label>Claude API key<input id="s-key-claude" type="password" autocomplete="off"></label>
+ <label>โมเดล Claude<input id="s-model-claude" list="l-claude"><datalist id="l-claude"></datalist></label>
+ <label>Gemini API key<input id="s-key-gemini" type="password" autocomplete="off"></label>
+ <label>โมเดล Gemini<input id="s-model-gemini" list="l-gemini"><datalist id="l-gemini"></datalist></label>
+ <label>OpenAI API key<input id="s-key-openai" type="password" autocomplete="off"></label>
+ <label>โมเดล ChatGPT<input id="s-model-openai" list="l-openai"><datalist id="l-openai"></datalist></label>
+ <h3>ซับอัตโนมัติ</h3>
+ <label>ถอดเสียงด้วย<select id="s-stt"><option value="local">ในเครื่อง (ฟรี โหลดตัวถอดเสียงครั้งแรก)</option><option value="gemini">Gemini (ต้องมีคีย์)</option></select></label>
+ <label>ตัวถอดเสียงในเครื่อง<select id="s-whisper"><option value="onnx-community/whisper-base">เล็ก เร็วกว่า</option><option value="onnx-community/whisper-small">ใหญ่ แม่นกว่า ช้ากว่า</option></select></label>
+ <h3>เสียงพากย์และรูป</h3>
+ <label>สร้างด้วย<select id="s-gen"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>
+ <h3>เชื่อมบริการอื่นด้วย MCP</h3>
+ <label>บรรทัดละหนึ่งบริการ: ชื่อ ที่อยู่ โทเคน(ถ้ามี)<textarea id="s-mcp-servers" rows="3" placeholder="poster https://example.com/mcp"></textarea></label>
+ <div id="mcpBox" hidden>
+  <label class="check"><input id="mcpOn" type="checkbox">ให้ AI โปรแกรมอื่นในเครื่องนี้สั่งตัดต่อได้</label>
+  <div id="mcpInfo" hidden><code id="mcpUrl"></code><pre id="mcpConfig"></pre><button type="button" id="mcpCopy">คัดลอกวิธีตั้งค่า</button><p class="note">ใครที่รู้ที่อยู่นี้จะสั่งโปรแกรมได้ อย่าแชร์ให้คนอื่น</p></div>
+ </div>
+ <p class="note">G32 Studio สร้างโดย G32 ซอร์สโค้ดเปิดภายใต้ Apache 2.0 ที่ github.com/modemdemmo9997-design/g32-studio-open</p>
+ <menu><button type="button" id="settingsNo">ยกเลิก</button><button value="ok" class="primary">บันทึก</button></menu>
+</form></dialog>
+<dialog id="askDlg"><form method="dialog">
+ <h2 id="askTitle"></h2><p id="askBody"></p><input id="askInput" aria-label="ชื่อ" maxlength="80">
+ <menu><button type="button" id="askNo">ยกเลิก</button><button value="ok" id="askOk" class="primary">ตกลง</button></menu>
+</form></dialog>
+<div id="busy" hidden><p id="busyText"></p><progress id="bar" max="1"></progress><button id="cancel">ยกเลิก</button></div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="tools.js"></script>
+<script src="chat.js"></script>
+<script src="home.js"></script>
+</body></html>
