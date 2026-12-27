@@ -68,4 +68,5 @@ const fs = require('fs');
   } finally {
     await device.close();
   }
-})().catch(e => { console.error(e); process.exit(1); });
+// ตัวช่วย Android ของ Playwright ค้าง process ไว้หลังปิด จึงต้องสั่งจบเอง
+})().then(() => process.exit(0), e => { console.error(e); process.exit(1); });
