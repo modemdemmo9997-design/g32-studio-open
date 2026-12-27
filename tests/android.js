@@ -13,6 +13,9 @@ const fs = require('fs');
   page.on('console', m => console.log('[app]', m.type(), m.text()));
   const shot = name => device.screenshot({ path: `shots/${name}` });
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  // อีมูเลเตอร์บน CI มักมีกล่อง "Pixel Launcher isn't responding" มาบังกล่องยืนยันของแอป
+  const closeSystemDialog = () => device.tap({ text: 'Wait' }, { timeout: 4000 }).catch(() => { });
+  await device.shell('am force-stop com.google.android.apps.nexuslauncher');
   try {
     await page.waitForSelector('#splash', { state: 'detached', timeout: 120000 });
     await shot('1-home.png');
@@ -39,6 +42,7 @@ const fs = require('fs');
     await page.click('#termEnable');
     await wait(2000);
     await shot('6-terminal-confirm.png');
+    await closeSystemDialog();
     await device.tap({ text: 'เปิดใช้' });
     await page.waitForSelector('#termOn', { state: 'visible', timeout: 20000 });
     const term = await page.evaluate(async () => (await runCommand('echo สวัสดี; ffmpeg -version | head -1; yt-dlp --version')).output);
