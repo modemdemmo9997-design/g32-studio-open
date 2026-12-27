@@ -1,5 +1,7 @@
 # G32 Studio
 
+<img src="assets/logo.jpg" width="160" alt="โลโก้ G32 Studio">
+
 โปรแกรมตัดต่อวิดีโอสำหรับ Android และ Windows ใช้โค้ดชุดเดียวกัน
 
 ## ดาวน์โหลด (หน้า Releases → build ล่าสุด)
