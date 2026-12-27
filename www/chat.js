@@ -138,7 +138,7 @@ async function externalTools() {
 
 /* ---------- แชต ---------- */
 let provider = setting('provider', 'claude'), talk = [], stopper = null;
-const LABEL = { get_project: 'อ่านโปรเจกต์', view_timeline: 'ดูวิดีโอที่ตัด', view_media: 'ดูคลิปต้นฉบับ', add_clip: 'ใส่คลิป', add_text: 'ใส่ข้อความ', update_clip: 'ปรับคลิป', split_clip: 'ตัดคลิป', delete_clips: 'ลบคลิป', set_ratio: 'เปลี่ยนสัดส่วน', make_subtitles: 'ทำซับ', download_link: 'โหลดลิงก์', export_video: 'ส่งออกวิดีโอ', generate_voiceover: 'สร้างเสียงพากย์', generate_image: 'สร้างรูป', run_command: 'รันคำสั่ง', undo: 'เลิกทำ', remove_media: 'ลบสื่อ', list_projects: 'ดูรายการโปรเจกต์', new_project: 'สร้างโปรเจกต์', open_project: 'เปิดโปรเจกต์', rename_project: 'เปลี่ยนชื่อโปรเจกต์', delete_project: 'ลบโปรเจกต์' };
+const LABEL = { get_project: 'อ่านโปรเจกต์', view_timeline: 'ดูวิดีโอที่ตัด', view_media: 'ดูคลิปต้นฉบับ', add_clip: 'ใส่คลิป', add_text: 'ใส่ข้อความ', update_clip: 'ปรับคลิป', split_clip: 'ตัดคลิป', delete_clips: 'ลบคลิป', set_ratio: 'เปลี่ยนสัดส่วน', make_subtitles: 'ทำซับ', download_link: 'โหลดลิงก์', export_video: 'ส่งออกวิดีโอ', generate_voiceover: 'สร้างเสียงพากย์', generate_image: 'สร้างรูป', run_command: 'รันคำสั่ง', undo: 'เลิกทำ', ripple_delete: 'ลบแล้วชิด', freeze_frame: 'หยุดภาพ', detach_audio: 'แยกเสียง', remove_silence: 'ตัดช่วงเงียบ', remove_media: 'ลบสื่อ', list_projects: 'ดูรายการโปรเจกต์', new_project: 'สร้างโปรเจกต์', open_project: 'เปิดโปรเจกต์', rename_project: 'เปลี่ยนชื่อโปรเจกต์', delete_project: 'ลบโปรเจกต์' };
 function bubble(cls, text) {
   const el = document.createElement('div'); el.className = cls; el.textContent = text;
   $('#log').append(el); $('#log').scrollTop = $('#log').scrollHeight;

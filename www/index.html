@@ -13,18 +13,25 @@
    <button data-new="9:16"><i style="width:36px;height:64px"></i><b>แนวตั้ง</b><small>9:16</small></button>
    <button data-new="16:9"><i style="width:64px;height:36px"></i><b>แนวนอน</b><small>16:9</small></button>
    <button data-new="1:1"><i style="width:52px;height:52px"></i><b>จัตุรัส</b><small>1:1</small></button>
+   <button data-new="4:5"><i style="width:48px;height:60px"></i><b>โพสต์</b><small>4:5</small></button>
   </div>
-  <div class="quick"><button id="homeImport" data-i="plus">เริ่มจากไฟล์ในเครื่อง</button>
+  <div class="quick"><button id="homeImport" data-i="plus">เริ่มจากไฟล์ในเครื่อง</button><button id="homePhoto" data-i="media">แต่งรูป</button><input id="photoFile" type="file" accept="image/*" hidden>
    <div id="homeLink" hidden><input id="homeUrl" placeholder="หรือวางลิงก์คลิปตรงนี้" aria-label="ลิงก์คลิป"><button id="homeLinkBtn" class="primary">โหลด</button></div></div>
   <h2>โปรเจกต์ของคุณ</h2>
   <p id="noProjects" class="note" hidden>ยังไม่มีโปรเจกต์ เลือกขนาดด้านบนเพื่อเริ่มงานแรก</p>
   <ul id="projects"></ul>
+  <h2>หน้าตาแอป</h2>
+  <div class="looks" role="group" aria-label="หน้าตาแอป">
+   <button type="button" data-look-pick="a"><i style="background:linear-gradient(#151517 70%,#f2f2f4 70%)"></i>เข้ม</button>
+   <button type="button" data-look-pick="b"><i style="background:linear-gradient(#fff 70%,#1f46e0 70%)"></i>สว่าง ปุ่มใหญ่</button>
+   <button type="button" data-look-pick="c"><i style="background:linear-gradient(#141a24 70%,#7c4dff 70%)"></i>สีโลโก้</button>
+  </div>
  </div>
 </section>
 <header>
  <button id="homeBtn" class="ico" data-i="back" title="หน้าแรก" aria-label="หน้าแรก"></button>
  <input id="pname" aria-label="ชื่อโปรเจกต์" maxlength="80">
- <div class="pick" id="ratio" role="group" aria-label="สัดส่วนภาพ"><button data-v="9:16">9:16</button><button data-v="16:9">16:9</button><button data-v="1:1">1:1</button></div>
+ <div class="pick" id="ratio" role="group" aria-label="สัดส่วนภาพ"><button data-v="9:16">9:16</button><button data-v="16:9">16:9</button><button data-v="1:1">1:1</button><button data-v="4:5">4:5</button></div>
  <span class="grow"></span>
  <button id="undo" class="ico" data-i="undo" title="เลิกทำ (Ctrl+Z)" aria-label="เลิกทำ"></button>
  <button id="keyBtn" class="ico" data-settings data-i="key" title="ตั้งค่า" aria-label="ตั้งค่า"></button>
@@ -52,23 +59,30 @@
   <form id="chatForm"><textarea id="ask" rows="2" placeholder="อยากให้ตัดต่ออะไร" aria-label="คำสั่ง"></textarea><button id="send" class="primary">ส่ง</button></form>
  </aside>
 </main>
+<nav id="dock">
+ <form id="dockAsk"><input id="dockPrompt" placeholder="สั่ง AI ได้เลย" aria-label="สั่ง AI"><button class="primary">สั่ง</button>
+  <div id="dockChips"><button type="button">ทำซับไทยให้คลิปนี้</button><button type="button">ตัดช่วงเงียบออก</button><button type="button">ใส่ข้อความเปิดคลิป</button></div></form>
+ <div id="layers"></div>
+ <div id="dockTools">
+  <div data-cat="cut"><button type="button" id="split" title="ตัดตรงเส้นเล่น (S)" data-i="split">ตัด</button><button type="button" data-act="ripple" data-i="ripple">ลบแล้วชิด</button><button type="button" data-act="head" data-i="head">ตัดหัว</button><button type="button" data-act="tail" data-i="tail">ตัดท้าย</button><button type="button" id="copy" data-i="copy">คัดลอก</button><button type="button" id="del" title="ลบ (Delete)" data-i="trash">ลบ</button><button type="button" data-sec-open="time" data-i="speed">ความเร็ว</button><button type="button" data-act="freeze" data-i="freeze">หยุดภาพ</button><button type="button" data-act="silence" data-i="silence">ตัดช่วงเงียบ</button><button type="button" data-sec-open="" data-i="adjust">ปรับทั้งหมด</button></div>
+  <div data-cat="look"><button type="button" data-act="photo" class="photoOnly" data-i="plus">เพิ่มรูป</button><button type="button" data-sec-open="color" data-i="filter">สีและฟิลเตอร์</button><button type="button" data-sec-open="crop" data-i="crop">ครอป</button><button type="button" data-sec-open="place" data-i="rotate">หมุนและขนาด</button><button type="button" data-sec-open="effect" data-i="spark">เอฟเฟกต์</button><button type="button" data-sec-open="layer" data-i="layers">โปร่งและผสม</button><button type="button" data-sec-open="trans" class="videoOnly" data-i="trans">ทรานสิชัน</button><button type="button" data-act="up" data-i="up">ขึ้นชั้น</button><button type="button" data-act="down" data-i="down">ลงชั้น</button><button type="button" data-act="image" data-i="wand">สร้างรูป AI</button><button type="button" data-copy class="photoOnly" data-i="copy">คัดลอก</button><button type="button" data-del class="photoOnly" data-i="trash">ลบ</button></div>
+  <div data-cat="sound"><button type="button" data-sec-open="sound" data-i="volume">ความดัง</button><button type="button" data-sec-open="time" data-i="fade">เฟดเสียง</button><button type="button" data-act="detach" data-i="detach">แยกเสียง</button><button type="button" data-act="silence" data-i="silence">ตัดช่วงเงียบ</button><button type="button" data-act="voice" data-i="mic">พากย์ด้วย AI</button><button type="button" data-act="photo" data-i="plus">เพิ่มเพลง</button></div>
+  <div data-cat="text"><button type="button" id="addText" data-i="text">ใส่ข้อความ</button><button type="button" id="sub" class="videoOnly" data-i="sub">ซับไทย</button><button type="button" data-sec-open="text" data-i="adjust">สไตล์ข้อความ</button></div>
+ </div>
+</nav>
 <nav id="transport">
  <div class="clock"><output id="time">00:00.0</output><span id="total">00:00.0</span></div>
  <button id="play" data-i="play" aria-label="เล่น"></button>
- <div class="tools">
-  <button id="split" data-i="split" title="ตัดตรงเส้นเล่น (S)">ตัด</button>
-  <button id="copy" data-i="copy">คัดลอก</button>
-  <button id="del" data-i="trash" title="ลบ (Delete)">ลบ</button>
-  <input id="zoom" type="range" min="12" max="160" value="50" aria-label="ซูมไทม์ไลน์">
- </div>
+ <div class="tools"><input id="zoom" type="range" min="12" max="160" value="50" aria-label="ซูมไทม์ไลน์"></div>
 </nav>
 <section id="timeline"><div id="inner"><div id="ruler"></div><div id="lanes"></div><div id="head"></div></div></section>
 <footer>
  <button data-open="bin" data-i="media">สื่อ</button>
- <button id="addText" data-i="text">ข้อความ</button>
- <button id="sub" data-i="sub">ซับไทย</button>
- <button id="aiBtn" data-i="chat">ผู้ช่วย AI</button>
- <button data-open="inspect" data-i="adjust">ปรับแต่ง</button>
+ <button data-tab="cut" data-i="split">ตัดต่อ</button>
+ <button data-tab="look" data-i="filter">ภาพ</button>
+ <button data-tab="sound" data-i="volume">เสียง</button>
+ <button data-tab="text" data-i="text">ข้อความ</button>
+ <button id="aiBtn" data-i="chat">AI</button>
  <button id="termBtn" data-i="term" hidden>เทอร์มินัล</button>
 </footer>
 <dialog id="settings"><form method="dialog">
@@ -80,6 +94,8 @@
  <label>โมเดล Gemini<input id="s-model-gemini" list="l-gemini"><datalist id="l-gemini"></datalist></label>
  <label>OpenAI API key<input id="s-key-openai" type="password" autocomplete="off"></label>
  <label>โมเดล ChatGPT<input id="s-model-openai" list="l-openai"><datalist id="l-openai"></datalist></label>
+ <h3>หน้าตา</h3>
+ <div class="pick"><button type="button" data-look-pick="a">เข้ม</button><button type="button" data-look-pick="b">สว่าง ปุ่มใหญ่</button><button type="button" data-look-pick="c">สีโลโก้</button></div>
  <h3>ซับอัตโนมัติ</h3>
  <label>ถอดเสียงด้วย<select id="s-stt"><option value="local">ในเครื่อง (ฟรี โหลดตัวถอดเสียงครั้งแรก)</option><option value="gemini">Gemini (ต้องมีคีย์)</option></select></label>
  <label>ตัวถอดเสียงในเครื่อง<select id="s-whisper"><option value="supersuphot/distill-whisper-th-small-timestamped">ไทยรุ่นเบา (เหมาะกับมือถือ)</option><option value="phagehunter/whisper-th-small-onnx">ไทยรุ่นแม่น ไฟล์ใหญ่กว่า (เหมาะกับคอม)</option></select></label>
@@ -93,6 +109,13 @@
  </div>
  <p class="note">G32 Studio สร้างโดย G32 ซอร์สโค้ดเปิดภายใต้ Apache 2.0 ที่ github.com/modemdemmo9997-design/g32-studio-open</p>
  <menu><button type="button" id="settingsNo">ยกเลิก</button><button value="ok" class="primary">บันทึก</button></menu>
+</form></dialog>
+<dialog id="exportDlg"><form method="dialog">
+ <h2>ส่งออก</h2>
+ <div id="expVideo"><p class="note">ความละเอียด</p><div class="pick"><button type="button" data-set="res" data-v="720">720p</button><button type="button" data-set="res" data-v="1080">1080p คมกว่า</button></div>
+  <p class="note">เฟรมต่อวินาที</p><div class="pick"><button type="button" data-set="fps" data-v="30">30</button><button type="button" data-set="fps" data-v="60">60 ลื่นกว่า</button></div></div>
+ <div id="expPhoto"><p class="note">ชนิดไฟล์</p><div class="pick"><button type="button" data-set="format" data-v="image/jpeg">JPG ไฟล์เล็ก</button><button type="button" data-set="format" data-v="image/png">PNG คมชัด</button></div></div>
+ <menu><button type="button" id="exportNo">ยกเลิก</button><button type="button" id="exportGo" class="primary">บันทึกไฟล์</button></menu>
 </form></dialog>
 <dialog id="askDlg"><form method="dialog">
  <h2 id="askTitle"></h2><p id="askBody"></p><input id="askInput" aria-label="ชื่อ" maxlength="80">
@@ -117,9 +140,12 @@
 <div id="busy" hidden><p id="busyText"></p><progress id="bar" max="1"></progress><button id="cancel">ยกเลิก</button></div>
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
+<script src="fx.js"></script>
 <script src="tools.js"></script>
+<script src="edit.js"></script>
 <script src="chat.js"></script>
 <script src="activity.js"></script>
 <script src="terminal.js"></script>
+<script src="look.js"></script>
 <script src="home.js"></script>
 </body></html>

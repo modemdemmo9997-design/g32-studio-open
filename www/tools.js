@@ -8,8 +8,12 @@ function tool(name, description, properties, required, run, global) {
 }
 const clipById = id => { const c = S.clips.find(x => x.id === id); if (!c) throw new Error(`ไม่พบคลิป ${id}`); return c; };
 const clamp = (v, lo, hi) => { v = Number(v); if (!isFinite(v)) throw new Error('ค่าตัวเลขไม่ถูกต้อง'); return Math.max(lo, Math.min(hi, v)); };
-const brief = c => ({ id: c.id, type: c.type, layer: c.layer, start: +c.start.toFixed(2), duration: +c.dur.toFixed(2), ...(c.type === 'text' ? { text: c.text, size: c.size, color: c.color } : { media_id: c.media, source_in: +c.in.toFixed(2), speed: c.speed, volume: c.vol, fit: c.fit, filter: c.filter }), transition: c.trans, scale: c.scale, x: c.x, y: c.y });
-const projectInfo = () => ({ project_id: pid, name: pname, ratio: S.ratio, duration: +total().toFixed(2), playhead: +t.toFixed(2), layers: S.layers, clips: S.clips.map(brief), media: [...media.values()].map(m => ({ media_id: m.id, name: m.name, type: m.type, duration: +m.dur.toFixed(2) })), filters: Object.keys(FILTERS), transitions: Object.keys(TRANS) });
+// ชื่อที่ AI ใช้ กับชื่อค่าในคลิป [ต่ำสุด, สูงสุด]
+const NUMBERS = { brightness: ['bright', .4, 1.8], contrast: ['contrast', .4, 1.8], saturation: ['sat', 0, 2], hue: ['hue', -180, 180], rotate: ['rot', -360, 360], opacity: ['opacity', 0, 1], fade_in: ['fadeIn', 0, 5], fade_out: ['fadeOut', 0, 5], crop_left: ['cropL', 0, .45], crop_right: ['cropR', 0, .45], crop_top: ['cropT', 0, .45], crop_bottom: ['cropB', 0, .45] };
+const CHOICES = { effect: ['fx', () => EFFECTS], motion: ['motion', () => MOTIONS], blend: ['blend', () => BLENDS], text_style: ['style', () => STYLES], text_animation: ['anim', () => ANIMS] };
+const extras = c => Object.fromEntries([...Object.entries(NUMBERS), ...Object.entries(CHOICES)].filter(([, [key]]) => c[key] !== undefined && c[key] !== DEFAULTS[key]).map(([name, [key]]) => [name, c[key]]));
+const brief = c => ({ ...extras(c), ...(c.flipH && { flip_horizontal: true }), ...(c.flipV && { flip_vertical: true }), ...(c.key && { green_screen: c.keyColor || '#00ff00' }), id: c.id, type: c.type, layer: c.layer, start: +c.start.toFixed(2), duration: +c.dur.toFixed(2), ...(c.type === 'text' ? { text: c.text, size: c.size, color: c.color } : { media_id: c.media, source_in: +c.in.toFixed(2), speed: c.speed, volume: c.vol, fit: c.fit, filter: c.filter }), transition: c.trans, scale: c.scale, x: c.x, y: c.y });
+const projectInfo = () => ({ project_id: pid, name: pname, ratio: S.ratio, duration: +total().toFixed(2), playhead: +t.toFixed(2), layers: S.layers, clips: S.clips.map(brief), media: [...media.values()].map(m => ({ media_id: m.id, name: m.name, type: m.type, duration: +m.dur.toFixed(2) })), filters: Object.keys(FILTERS), transitions: Object.keys(TRANS), effects: Object.keys(EFFECTS), motions: Object.keys(MOTIONS), text_styles: Object.keys(STYLES), text_animations: Object.keys(ANIMS), ...(S.photo && { kind: 'photo', ratio: undefined, size: [S.photo.w, S.photo.h] }) });
 
 const settle = el => new Promise(res => { const from = Date.now(); (function check() { if ((!el.seeking && el.readyState >= 2) || Date.now() - from > 4000) res(); else setTimeout(check, 30); })(); });
 function jpeg(source, w, h, max = 512) {
@@ -63,7 +67,7 @@ tool('add_text', 'Add a text overlay.', { text: str('the text'), start: num('sec
   c.layer = freeLayer(1, c.start, c.dur); S.clips.push(c); sel = c.id; refresh();
   return { data: brief(c) };
 });
-tool('update_clip', 'Change properties of one clip. Only send the fields to change.', { clip_id: str('clip id'), start: num('timeline start'), duration: num('length on timeline'), source_in: num('where to start inside the source media'), layer: num('track'), speed: num('0.25-4'), volume: num('0-2'), scale: num('0.2-3'), x: num('-0.5 to 0.5'), y: num('-0.5 to 0.5'), fit: pickOf(['contain', 'cover'], 'cover fills the frame'), filter: pickOf(Object.keys(FILTERS), 'color filter'), transition: pickOf(Object.keys(TRANS), 'entry transition'), text: str('text clips only'), size: num('text size'), color: str('#rrggbb') }, ['clip_id'], a => {
+tool('update_clip', 'Change properties of one clip. Only send the fields to change.', { clip_id: str('clip id'), start: num('timeline start'), duration: num('length on timeline'), source_in: num('where to start inside the source media'), layer: num('track'), speed: num('0.25-4'), volume: num('0-2'), scale: num('0.2-3'), x: num('-0.5 to 0.5'), y: num('-0.5 to 0.5'), fit: pickOf(['contain', 'cover'], 'cover fills the frame'), filter: pickOf(Object.keys(FILTERS), 'color filter'), transition: pickOf(Object.keys(TRANS), 'entry transition'), text: str('text clips only'), size: num('text size'), color: str('#rrggbb'), ...Object.fromEntries(Object.entries(NUMBERS).map(([name, [, lo, hi]]) => [name, num(`${lo} to ${hi}`)])), flip_horizontal: { type: 'boolean' }, flip_vertical: { type: 'boolean' }, effect: pickOf(['none', 'vignette', 'pixel', 'shake', 'mirror'], 'picture effect'), motion: pickOf(['none', 'zoomin', 'zoomout', 'left', 'right', 'up'], 'slow camera move over the clip'), blend: pickOf(['source-over', 'screen', 'multiply', 'overlay', 'lighten'], 'blend mode'), text_style: pickOf(['outline', 'box', 'shadow', 'neon', 'plain'], 'text clips'), text_animation: pickOf(['none', 'pop', 'type', 'rise'], 'text clips'), green_screen: str('#rrggbb color to make transparent, or "off"') }, ['clip_id'], a => {
   const c = clipById(a.clip_id), timed = c.type === 'video' || c.type === 'audio';
   mark();
   if (a.speed !== undefined && timed) apply(c, 'speed', clamp(a.speed, .25, 4));
@@ -72,12 +76,17 @@ tool('update_clip', 'Change properties of one clip. Only send the fields to chan
   if (a.duration !== undefined) apply(c, 'dur', clamp(a.duration, .2, 36000));
   if (a.layer !== undefined) { c.layer = Math.round(clamp(a.layer, 0, 20)); S.layers = Math.max(S.layers, c.layer + 1); }
   if (a.volume !== undefined) c.vol = clamp(a.volume, 0, 2);
-  if (a.scale !== undefined) c.scale = clamp(a.scale, .2, 3);
+  if (a.scale !== undefined) c.scale = clamp(a.scale, .1, 3);
   if (a.x !== undefined) c.x = clamp(a.x, -.5, .5);
   if (a.y !== undefined) c.y = clamp(a.y, -.5, .5);
   if (a.fit !== undefined) c.fit = a.fit === 'cover' ? 'cover' : 'contain';
   if (a.filter !== undefined) { if (!FILTERS[a.filter]) throw new Error('ไม่มีฟิลเตอร์นี้'); c.filter = a.filter; }
   if (a.transition !== undefined) { if (!TRANS[a.transition]) throw new Error('ไม่มีทรานสิชันนี้'); c.trans = a.transition; }
+  for (const [name, [key, lo, hi]] of Object.entries(NUMBERS)) if (a[name] !== undefined) c[key] = clamp(a[name], lo, hi);
+  for (const [name, [key, list]] of Object.entries(CHOICES)) if (a[name] !== undefined) { if (!list()[a[name]]) throw new Error(`ไม่มี ${name} นี้`); c[key] = a[name]; }
+  if (a.flip_horizontal !== undefined) c.flipH = !!a.flip_horizontal;
+  if (a.flip_vertical !== undefined) c.flipV = !!a.flip_vertical;
+  if (a.green_screen !== undefined) { c.key = /^#[0-9a-f]{6}$/i.test(a.green_screen); if (c.key) c.keyColor = a.green_screen; }
   if (c.type === 'text') { if (a.text !== undefined) c.text = String(a.text); if (a.size !== undefined) c.size = clamp(a.size, 24, 160); if (/^#[0-9a-f]{6}$/i.test(a.color)) c.color = a.color; }
   refresh();
   return { data: brief(c) };
@@ -96,6 +105,7 @@ tool('delete_clips', 'Delete clips from the timeline (undo can restore them).', 
   return { data: { deleted: ids.length } };
 });
 tool('set_ratio', 'Change the video aspect ratio.', { ratio: pickOf(Object.keys(SIZES), 'aspect ratio') }, ['ratio'], a => {
+  if (S.photo) throw new Error('งานแต่งรูปใช้ขนาดของรูปต้นฉบับ');
   if (!SIZES[a.ratio]) throw new Error('สัดส่วนไม่ถูกต้อง');
   mark(); S.ratio = a.ratio; refresh();
   return { data: { ratio: S.ratio } };
@@ -111,7 +121,7 @@ tool('remove_media', 'Remove a file from the media library and timeline. Asks th
   await idb('media', 'readwrite', o => o.delete(m.id)); drawBin(); refresh();
   return { data: { removed: m.name } };
 });
-tool('export_video', 'Render and save the final video. Takes as long as the video is.', {}, [], async () => ({ data: { saved: await exportVideo() } }));
+tool('export_video', 'Render and save the final video (takes as long as the video is). In a photo project this saves the image.', { resolution: pickOf(['720', '1080'], 'video resolution, default 720'), fps: pickOf(['30', '60'], 'default 30') }, [], async a => ({ data: { saved: await exportVideo({ res: Number(a.resolution) || 720, fps: Number(a.fps) || 30 }) } }));
 tool('list_projects', 'List saved projects.', {}, [], async () => ({ data: (await allProjects()).map(p => ({ project_id: p.id, name: p.name, duration: p.duration, updated: new Date(p.updated).toISOString(), open: p.id === pid })) }), true);
 tool('new_project', 'Create and open a new project.', { name: str('project name'), ratio: pickOf(Object.keys(SIZES), 'aspect ratio') }, [], async a => ({ data: { project_id: await newProject(a.name, a.ratio) } }), true);
 tool('open_project', 'Open a saved project.', { project_id: str('from list_projects') }, ['project_id'], async a => { await openProject(a.project_id); return { data: projectInfo() }; }, true);

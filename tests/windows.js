@@ -13,6 +13,8 @@ const make = args => execFileSync(ffmpeg, ['-y', '-v', 'error', ...args]);
 const wavPath = path.join(media, 'thai.wav');
 const clip = path.join(media, 'test.mp4'), speech = path.join(media, 'speech.mp4');
 make(['-f', 'lavfi', '-i', 'testsrc2=s=720x1280:d=3', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', clip]);
+const photo = path.join(media, 'photo.jpg');
+make(['-f', 'lavfi', '-i', 'testsrc2=s=1600x1200', '-frames:v', '1', photo]);
 make(['-f', 'lavfi', '-i', 'color=c=navy:s=720x1280', '-i', wavPath, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', speech]);
 
 (async () => {
@@ -104,9 +106,37 @@ make(['-f', 'lavfi', '-i', 'color=c=navy:s=720x1280', '-i', wavPath, '-c:v', 'li
     await page.click('#actClose');
     await page.click('#aiBtn');
 
+    // เครื่องมือตัดต่อ: ค่าที่ปรับต้องมีผลกับภาพจริง
+    await tool('new_project', { name: 'เครื่องมือตัดต่อ', ratio: '9:16' });
+    await page.setInputFiles('#file', clip);
+    await page.waitForSelector('.clip.video');
+    const vid = JSON.parse((await tool('get_project'))[0].text).clips[0].id;
+    const middle = () => page.evaluate(() => [...ctx.getImageData(canvas.width / 4, canvas.height / 2, 1, 1).data].slice(0, 3));
+    await tool('update_clip', { clip_id: vid, saturation: 0, effect: 'vignette' });
+    await page.evaluate(() => seek(1));
+    await page.waitForTimeout(600);
+    const grey = await middle();
+    assert(Math.max(...grey) - Math.min(...grey) < 12, 'black and white ' + grey);
+    await tool('freeze_frame', { at: 1, seconds: 1 });
+    await tool('detach_audio', { clip_id: vid });
+    const made = JSON.parse((await tool('get_project'))[0].text).clips;
+    assert(made.length === 4, 'clips after freeze and detach ' + made.length);
+    for (const look of ['b', 'c', 'a']) { await page.evaluate(l => setLook(l), look); await shot(`9-look-${look}.png`); }
+
+    // โหมดแต่งรูป
+    await page.click('#homeBtn');
+    await page.setInputFiles('#photoFile', photo);
+    await page.waitForFunction(() => S.photo && S.clips.length === 1);
+    await page.click('footer [data-tab="text"]');
+    await page.click('#addText');
+    await shot('10-photo.png');
+    await page.click('#export');
+    await page.click('#exportGo');
+    await page.waitForFunction(() => $('#toast').textContent.includes('บันทึกแล้ว'), null, { timeout: 60000 });
+
     await page.click('#homeBtn');
     await page.waitForSelector('#projects li');
-    await shot('9-home-projects.png');
+    await shot('11-home-projects.png');
     assert(!errors.length, errors.join('\n'));
     console.log('ALL OK');
   } catch (e) {

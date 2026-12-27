@@ -1,9 +1,10 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const SIZES = { '9:16': [720, 1280], '16:9': [1280, 720], '1:1': [1080, 1080] };
+const SIZES = { '9:16': [720, 1280], '16:9': [1280, 720], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 const FILTERS = { none: ['ปกติ', 'none'], bw: ['ขาวดำ', 'grayscale(1) contrast(1.15)'], warm: ['อุ่น', 'sepia(.3) saturate(1.3)'], cool: ['เย็น', 'hue-rotate(14deg) saturate(.9)'], pop: ['สีจัด', 'saturate(1.5) contrast(1.1)'], soft: ['ละมุน', 'brightness(1.08) contrast(.9)'], blur: ['เบลอ', 'blur(10px)'] };
 const TRANS = { none: ['ไม่มี'], fade: ['จางเข้า-ออก'], flash: ['แฟลชขาว'], zoom: ['ซูมเข้า'], slide: ['เลื่อนเข้า'] };
 const I = { undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', key: 'M15 7a4 4 0 1 1-3 6.6L6 20H3v-3l6.4-6A4 4 0 0 1 15 7z', x: 'M6 6l12 12M18 6 6 18', play: 'M8 5v14l11-7z', pause: 'M8 5v14M16 5v14', split: 'M12 3v18M8 8H4v8h4M16 8h4v8h-4', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', media: 'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5', text: 'M5 6V4h14v2M12 4v16M9 20h6', adjust: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', sub: 'M3 5h18v14H3zM7 15h6M15 15h2M7 11h2M12 11h5' };
+Object.assign(I, { ripple: 'M4 6v12M20 6v12M8 12h8M11 9l-3 3 3 3M13 9l3 3-3 3', head: 'M14 4v16M4 8l6 8M10 8l-6 8M18 8v8', tail: 'M10 4v16M14 8l6 8M20 8l-6 8M6 8v8', speed: 'M4 18a8 8 0 1 1 16 0M12 16l4-5', freeze: 'M12 3v18M4 7l16 10M20 7 4 17M9 4l3 2 3-2M9 20l3-2 3 2', silence: 'M3 12h2M7 9v6M11 6v12M15 14l6-6M15 8l6 6', filter: 'M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.5-2.5S13 16 15 16h3c2 0 3-1.5 3-4a9 9 0 0 0-9-9zM7.500 11h.01M10 7.500h.01M15 7.500h.01', crop: 'M7 2v15h15M2 7h15v15', rotate: 'M20 12a8 8 0 1 1-2.5-5.800L20 8M20 4v4h-4', spark: 'M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', trans: 'M3 5h8v14H3zM13 5h8v14h-8zM9 12h6', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', wand: 'M4 20 15 9M17 3v4M15 5h4M20 11v2M19 12h2', volume: 'M4 9v6h4l5 4V5L8 9zM17 8.500a5 5 0 0 1 0 7', fade: 'M3 19 21 5v14z', detach: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 15a3 3 0 1 1-6 0', mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3' });
 Object.assign(I, { back: 'M15 5l-7 7 7 7', chat: 'M4 5h16v11H10l-5 4v-4H4z', plus: 'M12 5v14M5 12h14', history: 'M4 12a8 8 0 1 0 2.5-5.8L4 8M4 4v4h4M12 8v4l3 2', term: 'M3 5h18v14H3zM7 9l3 3-3 3M13 15h4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1' });
 const LANE = 52;
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
@@ -133,23 +134,25 @@ const base = o => ({ id: uid(), start: 0, dur: 3, in: 0, speed: 1, vol: 1, scale
 function addClip(m) {
   mark();
   const c = base({ type: m.type, media: m.id, dur: m.dur });
-  if (m.type === 'audio') { c.layer = freeLayer(1, 0, m.dur); }
+  if (S.photo) { c.dur = 5; c.layer = freeLayer(0, 0, 5); if (S.clips.length) c.scale = .5; }
+  else if (m.type === 'audio') { c.layer = freeLayer(1, 0, m.dur); }
   else { c.start = S.clips.filter(x => x.layer === 0).reduce((a, x) => Math.max(a, x.start + x.dur), 0); c.layer = 0; }
   S.clips.push(c); sel = c.id; refresh(); return c;
 }
 function addText(text = 'พิมพ์ข้อความ') {
   mark();
-  const c = base({ type: 'text', text, size: 64, color: '#ffffff', start: t });
+  const c = base({ type: 'text', text, size: 64, color: '#ffffff', start: S.photo ? 0 : t, dur: S.photo ? 5 : 3 });
   c.layer = freeLayer(1, t, c.dur);
   S.clips.push(c); sel = c.id; refresh();
   openPanel('inspect');
 }
 function split() {
+  if (S.photo) return;
   const c = picked() && t > picked().start && t < picked().start + picked().dur ? picked() : S.clips.find(x => t > x.start + .05 && t < x.start + x.dur - .05);
   if (!c) return toast('เลื่อนเส้นสีแดงไปกลางคลิปก่อน แล้วกดตัด');
   pause(); mark();
-  const cut = t - c.start, b = { ...c, id: uid(), start: t, dur: c.dur - cut, in: c.in + cut * c.speed, trans: 'none' };
-  c.dur = cut; S.clips.push(b); sel = b.id; refresh();
+  const cut = t - c.start, b = { ...c, id: uid(), start: t, dur: c.dur - cut, in: c.in + cut * c.speed, trans: 'none', fadeIn: 0 };
+  c.dur = cut; c.fadeOut = 0; S.clips.push(b); sel = b.id; refresh();
 }
 function remove() { if (!picked()) return toast('แตะคลิปที่จะลบก่อน'); pause(); mark(); S.clips = S.clips.filter(c => c.id !== sel); sel = null; refresh(); }
 
@@ -184,7 +187,7 @@ function sync() {
       el.playbackRate = c.speed;
       if (Math.abs(el.currentTime - want) > (playing ? .3 : .04) && !el.seeking) el.currentTime = want;
       if (playing && el.paused) el.play().catch(() => { }); else if (!playing && !el.paused) el.pause();
-      const fade = c.trans === 'fade' ? Math.max(0, Math.min(1, p / .5, (c.dur - p) / .5)) : 1;
+      const fade = fadeOf(c, p);
       if (e.gain) e.gain.gain.value = c.vol * fade; else el.volume = Math.min(1, c.vol * fade);
     } else {
       if (!el.paused) el.pause();
@@ -206,33 +209,6 @@ function wrap(text, max) {
   }
   return out;
 }
-function paint(c) {
-  const W = canvas.width, H = canvas.height, p = t - c.start, k = Math.max(0, 1 - p / .5);
-  let scale = c.scale, dx = 0, alpha = 1;
-  if (c.trans === 'fade') alpha = Math.max(0, Math.min(1, p / .5, (c.dur - p) / .5));
-  if (c.trans === 'zoom') scale *= 1 + .35 * k * k;
-  if (c.trans === 'slide') dx = W * k * k * k;
-  ctx.save();
-  ctx.globalAlpha = alpha; ctx.filter = FILTERS[c.filter][1];
-  ctx.translate(W / 2 + c.x * W + dx, H / 2 + c.y * H); ctx.scale(scale, scale);
-  if (c.type === 'text') {
-    ctx.font = `700 ${c.size}px Plex, "Noto Sans Thai", sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.lineWidth = c.size / 7; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = c.color;
-    const lines = wrap(c.text, W * .9), lh = c.size * 1.45;
-    lines.forEach((s, i) => { const y = (i - (lines.length - 1) / 2) * lh; ctx.strokeText(s, 0, y); ctx.fillText(s, 0, y); });
-  } else if (media.has(c.media)) {
-    const src = c.type === 'image' ? media.get(c.media).img : element(c).el;
-    const w = src.videoWidth || src.naturalWidth, h = src.videoHeight || src.naturalHeight;
-    if (w) { const f = (c.fit === 'cover' ? Math.max : Math.min)(W / w, H / h); ctx.drawImage(src, -w * f / 2, -h * f / 2, w * f, h * f); }
-  }
-  ctx.restore();
-  if (c.trans === 'flash' && p < .35) { ctx.fillStyle = `rgba(255,255,255,${1 - p / .35})`; ctx.fillRect(0, 0, W, H); }
-}
-function draw() {
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  S.clips.filter(c => c.type !== 'audio' && t >= c.start && t < c.start + c.dur).sort((a, b) => a.layer - b.layer).forEach(paint);
-}
 function playhead() {
   $('#head').style.left = t * pps + 'px';
   $('#time').textContent = fmt(t); $('#total').textContent = '/ ' + fmt(total());
@@ -250,7 +226,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 async function play() {
-  if (playing || !S.clips.length) return;
+  if (playing || S.photo || !S.clips.length) return;
   await initAudio();
   if (t >= total() - .05) t = 0;
   playing = true; clock = performance.now() - t * 1000;
@@ -287,7 +263,9 @@ function drawTimeline() {
   ruler.textContent = ''; lanes.textContent = '';
   const step = [1, 2, 5, 10, 30, 60].find(s => s * pps >= 44) || 120;
   for (let s = 0; s < span; s += step) { const i = document.createElement('i'); i.style.left = s * pps + 'px'; i.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; ruler.append(i); }
-  for (let l = S.layers - 1; l >= 0; l--) {
+  // แสดงเฉพาะแทร็กที่ใช้อยู่ ลากคลิปขึ้นเหนือแทร็กบนสุดเพื่อสร้างแทร็กใหม่
+  const tracks = Math.max(2, ...S.clips.map(c => c.layer + 1));
+  for (let l = tracks - 1; l >= 0; l--) {
     const lane = document.createElement('div'); lane.className = 'lane'; lane.dataset.layer = l;
     for (const c of S.clips.filter(c => c.layer === l)) {
       const d = document.createElement('div');
@@ -325,7 +303,9 @@ addEventListener('pointermove', ev => {
     for (const o of S.clips) if (o !== c) for (const edge of [o.start + o.dur, o.start - c.dur, o.start]) if (Math.abs(s - edge) * pps < 8 && edge >= 0) s = edge;
     c.start = s;
     const lane = [...document.querySelectorAll('.lane')].find(l => { const r = l.getBoundingClientRect(); return ev.clientY >= r.top && ev.clientY < r.bottom; });
-    if (lane) { c.layer = +lane.dataset.layer; d.style.transform = `translateY(${(from.layer - c.layer) * LANE}px)`; d.parentElement.style.zIndex = 4; }
+    const top = document.querySelector('.lane');
+    const layer = lane ? +lane.dataset.layer : top && ev.clientY < top.getBoundingClientRect().top ? Math.max(1, ...S.clips.filter(o => o !== c).map(o => o.layer + 1)) : null;
+    if (layer !== null) { c.layer = layer; S.layers = Math.max(S.layers, layer + 1); d.style.transform = `translateY(${(from.layer - c.layer) * LANE}px)`; d.parentElement.style.zIndex = 4; }
   } else if (mode === 'l') {
     delta = Math.max(-from.start, Math.min(delta, from.dur - .2));
     if (timed) delta = Math.max(delta, -from.in / c.speed);
@@ -351,23 +331,32 @@ $('#ruler').onpointermove = ev => { if (scrubbing) scrub(ev); };
 $('#ruler').onpointerup = () => scrubbing = false;
 
 /* ---------- แผงปรับแต่ง ---------- */
-const SHOW = { size: v => v, vol: v => Math.round(v * 100) + '%', scale: v => Math.round(v * 100) + '%', x: v => Math.round(v * 100), y: v => Math.round(v * 100) };
+const percent = v => Math.round(v * 100) + '%', seconds = v => (+v).toFixed(1) + ' วิ';
+const SHOW = { size: v => v, vol: percent, scale: percent, x: v => Math.round(v * 100), y: v => Math.round(v * 100), speed: v => +(+v).toFixed(2) + 'x', rot: v => Math.round(v) + '°', hue: v => Math.round(v) + '°', bright: percent, contrast: percent, sat: percent, opacity: percent, fadeIn: seconds, fadeOut: seconds, cropL: percent, cropR: percent, cropT: percent, cropB: percent, keyTol: percent };
+const DEFAULTS = { rot: 0, hue: 0, bright: 1, contrast: 1, sat: 1, opacity: 1, fadeIn: 0, fadeOut: 0, cropL: 0, cropR: 0, cropT: 0, cropB: 0, keyTol: .15, keyColor: '#00ff00', style: 'outline', anim: 'none', fx: 'none', motion: 'none', blend: 'source-over' };
+const valueOf = (c, key) => c[key] ?? DEFAULTS[key];
 function apply(c, key, v) {
   const m = media.get(c.media), timed = c.type === 'video' || c.type === 'audio';
   if (key === 'speed' && timed) c.dur = c.dur * c.speed / v;
   if (key === 'dur') { v = Math.max(.2, v); if (timed) v = Math.min(v, (m.dur - c.in) / c.speed); }
   if (key === 'start') v = Math.max(0, v);
   c[key] = v; save(); sync(); draw(); drawTimeline(); playhead();
+  if (key === 'key') drawFields();
+}
+let holder = null;
+function section(id, title) {
+  holder = document.createElement('section'); holder.dataset.sec = id;
+  const h = document.createElement('h3'); h.textContent = title; holder.append(h); $('#fields').append(holder);
 }
 function block(label) {
   const wrapper = document.createElement('div'), title = document.createElement('span');
-  wrapper.className = 'f'; title.textContent = label; wrapper.append(title); $('#fields').append(wrapper);
+  wrapper.className = 'f'; title.textContent = label; wrapper.append(title); (holder || $('#fields')).append(wrapper);
   return { wrapper, title };
 }
 function field(label, tag, props, key, parse) {
   const c = picked(), { wrapper, title } = block(label), el = document.createElement(tag), out = document.createElement('output');
-  Object.assign(el, props); el.value = c[key]; el.setAttribute('aria-label', label);
-  if (props.type === 'range') { out.value = SHOW[key](c[key]); title.append(out); }
+  Object.assign(el, props); el.value = valueOf(c, key); el.setAttribute('aria-label', label); el.dataset.key = key;
+  if (props.type === 'range') { out.value = SHOW[key](valueOf(c, key)); title.append(out); }
   let marked = false;
   el.oninput = () => {
     const v = parse ? parse(el.value) : el.value;
@@ -381,49 +370,97 @@ function field(label, tag, props, key, parse) {
 }
 function choices(label, options, key, thumb) {
   const c = picked(), { wrapper } = block(label), row = document.createElement('div');
-  row.className = thumb === undefined ? 'pick' : 'chips';
+  row.className = thumb === undefined ? 'pick wraps' : 'chips';
   for (const [value, [name, css]] of Object.entries(options)) {
     const b = document.createElement('button');
-    b.setAttribute('aria-pressed', key === 'speed' ? c[key] === Number(value) : String(c[key]) === value);
+    b.setAttribute('aria-pressed', String(valueOf(c, key)) === value); b.dataset.v = value;
     if (thumb !== undefined) { const i = document.createElement('i'); if (thumb) i.style.backgroundImage = `url("${thumb}")`; i.style.filter = css === 'blur(10px)' ? 'blur(3px)' : css; b.append(i); }
     b.append(name);
-    b.onclick = () => { mark(); apply(c, key, key === 'speed' ? Number(value) : value); drawFields(); };
+    b.onclick = () => { mark(); apply(c, key, value); drawFields(); };
+    row.append(b);
+  }
+  wrapper.append(row);
+}
+function toggles(label, list) {
+  const c = picked(), { wrapper } = block(label), row = document.createElement('div');
+  row.className = 'pick';
+  for (const [name, on, press] of list) {
+    const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', on(c));
+    b.onclick = () => { mark(); press(c); apply(c, 'scale', c.scale); drawFields(); };
     row.append(b);
   }
   wrapper.append(row);
 }
 function drawFields() {
   const box = $('#fields'), c = picked();
-  box.textContent = '';
-  if (!c) { box.innerHTML = '<p class="note">แตะคลิปในไทม์ไลน์เพื่อปรับแต่ง</p>'; return; }
+  box.textContent = ''; holder = null;
+  if (!c) { box.innerHTML = `<p class="note">${S.photo ? 'แตะชั้นภาพด้านล่างเพื่อปรับแต่ง' : 'แตะคลิปในไทม์ไลน์เพื่อปรับแต่ง'}</p>`; return; }
   const range = (min, max, step) => ({ type: 'range', min, max, step });
   const m = media.get(c.media), pic = m ? (m.type === 'image' ? m.url : m.thumb) : '';
+  const visual = c.type === 'video' || c.type === 'image', sound = c.type === 'video' || c.type === 'audio';
   if (c.type === 'text') {
+    section('text', 'ข้อความ');
     field('ข้อความ', 'textarea', { rows: 3 }, 'text');
-    field('ขนาดตัวอักษร', 'input', range(24, 160, 2), 'size', Number);
+    field('ขนาดตัวอักษร', 'input', range(24, 200, 2), 'size', Number);
     field('สีตัวอักษร', 'input', { type: 'color' }, 'color');
+    choices('สไตล์', STYLES, 'style');
+    if (!S.photo) choices('ตัวอักษรขยับ', ANIMS, 'anim');
   }
-  if (c.type === 'video' || c.type === 'image') { choices('ฟิลเตอร์', FILTERS, 'filter', pic); choices('การวางภาพ', { contain: ['เห็นทั้งภาพ'], cover: ['เต็มจอ'] }, 'fit'); }
-  if (c.type !== 'audio') choices('ทรานสิชันตอนเข้า', { none: ['ไม่มี'], fade: ['จาง'], flash: ['แฟลช'], zoom: ['ซูม'], slide: ['เลื่อน'] }, 'trans');
-  if (c.type === 'video' || c.type === 'audio') {
-    field('ความดังเสียง', 'input', range(0, 2, .05), 'vol', Number);
-    choices('ความเร็ว', { '0.5': ['0.5x'], '1.0': ['1x'], '1.5': ['1.5x'], '2.0': ['2x'] }, 'speed');
+  if (visual) {
+    section('color', 'สีและฟิลเตอร์');
+    choices('ฟิลเตอร์', FILTERS, 'filter', pic);
+    field('ความสว่าง', 'input', range(.4, 1.8, .02), 'bright', Number);
+    field('คอนทราสต์', 'input', range(.4, 1.8, .02), 'contrast', Number);
+    field('ความสดของสี', 'input', range(0, 2, .05), 'sat', Number);
+    field('เฉดสี', 'input', range(-180, 180, 5), 'hue', Number);
+    section('crop', 'ครอป');
+    field('ตัดขอบซ้าย', 'input', range(0, .45, .01), 'cropL', Number);
+    field('ตัดขอบขวา', 'input', range(0, .45, .01), 'cropR', Number);
+    field('ตัดขอบบน', 'input', range(0, .45, .01), 'cropT', Number);
+    field('ตัดขอบล่าง', 'input', range(0, .45, .01), 'cropB', Number);
   }
   if (c.type !== 'audio') {
-    field('ขนาด', 'input', range(.2, 3, .05), 'scale', Number);
-    field('ซ้าย-ขวา', 'input', range(-.5, .5, .01), 'x', Number);
-    field('บน-ล่าง', 'input', range(-.5, .5, .01), 'y', Number);
+    section('place', 'ขนาดและตำแหน่ง');
+    if (visual) choices('การวางภาพ', { contain: ['เห็นทั้งภาพ'], cover: ['เต็มจอ'] }, 'fit');
+    toggles('หมุนและกลับด้าน', [['หมุน 90°', () => false, c => c.rot = ((c.rot || 0) + 90) % 360], ['กลับซ้ายขวา', c => !!c.flipH, c => c.flipH = !c.flipH], ['กลับบนล่าง', c => !!c.flipV, c => c.flipV = !c.flipV]]);
+    field('เอียง', 'input', range(-180, 360, 1), 'rot', Number);
+    field('ขนาด', 'input', range(.1, 3, .05), 'scale', Number);
+    field('ซ้าย-ขวา', 'input', range(-.6, .6, .01), 'x', Number);
+    field('บน-ล่าง', 'input', range(-.6, .6, .01), 'y', Number);
+    section('layer', 'ความโปร่งและการซ้อน');
+    field('ความทึบ', 'input', range(0, 1, .02), 'opacity', Number);
+    choices('โหมดผสม', BLENDS, 'blend');
   }
+  if (visual) {
+    section('effect', 'เอฟเฟกต์');
+    choices('เอฟเฟกต์ภาพ', EFFECTS, 'fx');
+    if (!S.photo) choices('การเคลื่อนไหว', MOTIONS, 'motion');
+    toggles('ฉากเขียว', [['ปิด', c => !c.key, c => c.key = false], ['ลบพื้นสี', c => !!c.key, c => c.key = true]]);
+    if (c.key) {
+      field('สีที่จะลบ', 'input', { type: 'color' }, 'keyColor');
+      field('ความกว้างของสีที่ลบ', 'input', range(.04, .4, .01), 'keyTol', Number);
+    }
+  }
+  if (S.photo) return;
+  if (c.type !== 'audio') { section('trans', 'ตอนเข้า'); choices('ทรานสิชัน', { none: ['ไม่มี'], fade: ['จาง'], flash: ['แฟลช'], zoom: ['ซูม'], slide: ['เลื่อน'] }, 'trans'); }
+  if (sound) {
+    section('sound', 'เสียง');
+    field('ความดังเสียง', 'input', range(0, 2, .05), 'vol', Number);
+  }
+  section('time', 'เวลา');
+  if (sound) field('ความเร็ว', 'input', range(.25, 4, .05), 'speed', Number);
+  field('เฟดเข้า', 'input', range(0, 3, .1), 'fadeIn', Number);
+  field('เฟดออก', 'input', range(0, 3, .1), 'fadeOut', Number);
   field('เริ่มที่ (วินาที)', 'input', { type: 'number', step: .1 }, 'start', parseFloat);
   field('ความยาว (วินาที)', 'input', { type: 'number', step: .1 }, 'dur', parseFloat);
 }
 function refresh() {
-  const [w, h] = SIZES[S.ratio];
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  if (!recorder) setCanvas(1);
+  document.body.classList.toggle('photo', !!S.photo);
   for (const b of $('#ratio').children) b.setAttribute('aria-pressed', b.dataset.v === S.ratio);
-  $('#empty').hidden = S.clips.length > 0;
+  $('#empty').hidden = S.clips.length > 0 || !!S.photo;
   t = Math.min(t, total()); clock = performance.now() - t * 1000;
-  save(); sync(); draw(); drawTimeline(); drawFields(); playhead();
+  save(); sync(); draw(); drawTimeline(); drawFields(); playhead(); refreshDock();
 }
 
 /* ---------- ส่งออก ---------- */
@@ -447,23 +484,26 @@ async function deliver(blob, name) {
 let cancelled = false;
 function busy(text, progress) { $('#busy').hidden = !text; $('#busyText').textContent = text || ''; $('#bar').hidden = !progress; $('#cancel').hidden = !progress; $('#bar').value = 0; }
 let exportDone = null;
-async function exportVideo() {
+async function exportVideo({ res = 720, fps = 30 } = {}) {
   if (recorder) throw new Error('กำลังส่งออกอยู่');
+  if (S.photo) return exportImage();
   if (!S.clips.length) { toast('ยังไม่มีคลิปในไทม์ไลน์'); throw new Error('ยังไม่มีคลิปในไทม์ไลน์'); }
   pause(); closePanels(); await initAudio();
   const type = ['video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m));
+  setCanvas(res / Math.min(...logical()));
   seek(0); busy('กำลังส่งออก อย่าสลับออกจากแอปจนกว่าจะเสร็จ', true);
   await new Promise(r => setTimeout(r, 600));
-  const stream = canvas.captureStream(30);
+  const stream = canvas.captureStream(fps);
   audio.out.stream.getAudioTracks().forEach(a => stream.addTrack(a.clone()));
   const chunks = [];
   cancelled = false;
-  recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8e6, audioBitsPerSecond: 160000 });
+  recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: (res > 720 ? 12e6 : 8e6) * (fps > 30 ? 1.4 : 1), audioBitsPerSecond: 160000 });
   recorder.ondataavailable = e => chunks.push(e.data);
   let done, fail;
   const result = new Promise((res, rej) => { done = res; fail = rej; });
   recorder.onstop = async () => {
     recorder = null; stream.getTracks().forEach(x => x.stop());
+    setCanvas(1); draw();
     if (cancelled) { busy(''); return fail(new Error('ยกเลิกการส่งออกแล้ว')); }
     const ext = type.includes('mp4') ? 'mp4' : 'webm';
     busy('กำลังบันทึกไฟล์');
@@ -547,6 +587,7 @@ function shortLines(subs) {
   return out;
 }
 async function transcribe(c, engine, language = 'th') {
+  if (S.photo) throw new Error('งานแต่งรูปไม่มีเสียง');
   if (!c || !['video', 'audio'].includes(c.type)) throw new Error('เลือกคลิปที่มีเสียงพูดก่อน');
   engine = engine || localStorage.getItem('g32-stt') || (localStorage.getItem('g32-key-gemini') ? 'gemini' : 'local');
   pause(); await flush(); busy('กำลังถอดเสียงเป็นซับ');
@@ -578,20 +619,24 @@ $('#file').onchange = e => { closePanels(); importFiles([...e.target.files]).the
 $('#play').onclick = () => playing ? pause() : play();
 $('#split').onclick = split;
 $('#del').onclick = remove;
+document.querySelectorAll('[data-del]').forEach(b => b.onclick = remove);
 $('#undo').onclick = undo;
 $('#addText').onclick = () => addText();
 $('#sub').onclick = autoSub;
-$('#export').onclick = () => exportVideo().catch(() => { });
+$('#export').onclick = () => openExport();
 $('#cancel').onclick = () => cancelExport();
 for (const b of $('#ratio').children) b.onclick = () => { mark(); S.ratio = b.dataset.v; refresh(); };
 $('#start').onclick = () => $('#file').click();
-$('#copy').onclick = () => {
+function duplicate() {
   const c = picked();
   if (!c) return toast('แตะคลิปที่จะคัดลอกก่อน');
   pause(); mark();
   const d = { ...c, id: uid(), start: c.start + c.dur };
+  if (S.photo) { d.start = 0; d.x += .04; d.y += .04; }
   d.layer = freeLayer(c.layer, d.start, d.dur); S.clips.push(d); sel = d.id; refresh();
-};
+}
+$('#copy').onclick = duplicate;
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = duplicate);
 let pinch = null;
 const spread = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 $('#timeline').addEventListener('touchstart', e => { if (e.touches.length === 2) { drag = null; pinch = { d: spread(e), pps }; } }, { passive: true });

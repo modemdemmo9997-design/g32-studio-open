@@ -2,11 +2,11 @@
 const SHAPES = { '9:16': 'แนวตั้ง', '16:9': 'แนวนอน', '1:1': 'จัตุรัส' };
 
 let askQueue = Promise.resolve();
-function ask(title, { body = '', input, ok = 'ตกลง' } = {}) {
+function ask(title, { body = '', input, ok = 'ตกลง', max = 80 } = {}) {
   const run = () => new Promise(res => {
     const d = $('#askDlg'), field = $('#askInput');
     $('#askTitle').textContent = title; $('#askBody').textContent = body; $('#askBody').hidden = !body;
-    $('#askOk').textContent = ok; field.hidden = input === undefined; field.value = input || '';
+    $('#askOk').textContent = ok; field.hidden = input === undefined; field.maxLength = max; field.value = input || '';
     d.returnValue = '';
     d.onclose = () => res(d.returnValue === 'ok' ? (input === undefined ? true : field.value.trim()) : null);
     d.showModal();
@@ -70,7 +70,7 @@ async function renderHome() {
     open.className = 'open'; pic.className = 'pic';
     if (p.thumb) pic.style.backgroundImage = `url("${p.thumb}")`;
     name.textContent = p.name;
-    info.textContent = `${fmt(p.duration || 0)}  ${new Date(p.updated).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`;
+    info.textContent = `${p.state && p.state.photo ? 'รูปภาพ' : fmt(p.duration || 0)}  ${new Date(p.updated).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`;
     open.append(pic, name, info);
     open.onclick = () => openProject(p.id).catch(e => toast(e.message));
     const rename = document.createElement('button'), del = document.createElement('button');

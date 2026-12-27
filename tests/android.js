@@ -57,9 +57,24 @@ const fs = require('fs');
     await shot('6-share.png');
     await device.shell('input keyevent 4');
     await wait(2000);
+    // สามธีมและโหมดแต่งรูปบนจอมือถือ
+    for (const look of ['b', 'c', 'a']) { await page.evaluate(l => setLook(l), look); await wait(500); await shot(`7-look-${look}.png`); }
+    const photo = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 1600; c.height = 1200;
+      const g = c.getContext('2d'); g.fillStyle = '#00ff00'; g.fillRect(0, 0, 1600, 1200); g.fillStyle = '#c02020'; g.fillRect(500, 300, 600, 600);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      await newPhoto(new File([blob], 'photo.png', { type: 'image/png' }));
+      await runTool(TOOLS, 'update_clip', { clip_id: S.clips[0].id, green_screen: '#00ff00' });
+      await new Promise(r => setTimeout(r, 800));
+      const at = (x, y) => [...ctx.getImageData(canvas.width * x, canvas.height * y, 1, 1).data].slice(0, 3);
+      return { background: at(.1, .1), subject: at(.5, .5) };
+    });
+    console.log('photo', JSON.stringify(photo));
+    assert(photo.background[1] < 40 && photo.subject[0] > 150, 'green screen on device ' + JSON.stringify(photo));
+    await shot('8-photo.png');
     await page.evaluate(() => document.querySelector('#homeBtn').click());
     await wait(1500);
-    await shot('7-home-projects.png');
+    await shot('9-home-projects.png');
     assert(!errors.length, errors.join('\n'));
     console.log('ALL OK');
   } catch (e) {
