@@ -21,8 +21,6 @@ h2{font-size:15px;font-weight:700}
 .grow{flex:1}
 header{grid-area:head;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px;margin-right:18px;white-space:nowrap;font-size:16px}
-.brand i{width:22px;height:22px;border-radius:7px;background:var(--ink);position:relative}
-.brand i:after{content:"";position:absolute;left:8px;top:6px;border-left:8px solid var(--paper);border-top:5px solid transparent;border-bottom:5px solid transparent}
 .pick{display:flex;background:var(--soft);border-radius:99px;padding:3px;gap:2px}
 .pick button{flex:1;border:0;background:none;border-radius:99px;padding:4px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
 .pick button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0002}
@@ -111,11 +109,9 @@ dialog menu{display:flex;justify-content:flex-end;gap:8px}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:99px;z-index:30;width:max-content;max-width:90vw}
 #toast:empty{display:none}
 /* หน้าแรก */
-.mark{width:24px;height:24px;border-radius:7px;background:var(--ink);position:relative;flex:none;display:block}
-.mark:after{content:"";position:absolute;left:37%;top:27%;border-left:9px solid var(--paper);border-top:5.5px solid transparent;border-bottom:5.5px solid transparent}
+.mark{width:34px;height:34px;display:block;flex:none}
+#splash .mark{width:112px;height:112px}
 #splash{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:17px;transition:opacity .35s}
-#splash .mark{width:64px;height:64px;border-radius:19px}
-#splash .mark:after{border-left-width:23px;border-top-width:14px;border-bottom-width:14px}
 #splash.gone{opacity:0;pointer-events:none}
 #home{position:fixed;inset:0;z-index:15;background:var(--paper);overflow:auto;padding:env(safe-area-inset-top) 20px calc(32px + env(safe-area-inset-bottom))}
 #home .wrap{max-width:860px;margin:0 auto}
@@ -198,3 +194,25 @@ main.chatting>#chat{display:flex}
  .tools button{padding:3px 6px}
  #zoom{display:none}
 }
+/* ประวัติ AI และเทอร์มินัล */
+dialog.sheet{width:min(760px,96vw);height:min(720px,90dvh);padding:16px;flex-direction:column}
+dialog.sheet[open]{display:flex}
+dialog.sheet .head{gap:8px}
+#actList{overflow:auto;flex:1}
+#actList details{border-bottom:1px solid var(--line);padding:10px 2px}
+#actList summary{cursor:pointer;list-style:none}
+#actList summary b{display:block}
+#actList summary small{color:var(--muted)}
+#actList details.fail summary small{color:var(--red)}
+#actList pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--soft);border-radius:10px;padding:10px;margin:8px 0;max-height:220px;overflow:auto}
+#termOff{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+#termOn{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+#termOut{flex:1;min-height:80px;overflow:auto;background:#111113;color:#eee;border-radius:12px;padding:12px;font:12px/1.5 Consolas,"Roboto Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#termQuick{display:flex;gap:6px;overflow-x:auto}
+#termQuick button{flex:none;font-size:12px;padding:4px 10px}
+#termCwd{color:var(--muted);overflow-wrap:anywhere}
+#termForm{display:flex;gap:8px}
+#termForm input{font-family:Consolas,"Roboto Mono",monospace}
+#termDisable{align-self:flex-start;font-size:12px;padding:4px 10px}
+.check{display:flex;gap:8px;align-items:center}
+.check input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--ink)}

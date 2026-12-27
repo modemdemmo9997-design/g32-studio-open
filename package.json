@@ -19,6 +19,7 @@
     "@huggingface/transformers": "^4.3.2",
     "electron": "^37.0.0",
     "electron-builder": "^26.0.0",
+    "sharp": "^0.34.0",
     "esbuild": "^0.28.0"
   },
   "build": {

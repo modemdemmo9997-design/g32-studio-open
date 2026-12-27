@@ -4,7 +4,7 @@ const SIZES = { '9:16': [720, 1280], '16:9': [1280, 720], '1:1': [1080, 1080] };
 const FILTERS = { none: ['ปกติ', 'none'], bw: ['ขาวดำ', 'grayscale(1) contrast(1.15)'], warm: ['อุ่น', 'sepia(.3) saturate(1.3)'], cool: ['เย็น', 'hue-rotate(14deg) saturate(.9)'], pop: ['สีจัด', 'saturate(1.5) contrast(1.1)'], soft: ['ละมุน', 'brightness(1.08) contrast(.9)'], blur: ['เบลอ', 'blur(10px)'] };
 const TRANS = { none: ['ไม่มี'], fade: ['จางเข้า-ออก'], flash: ['แฟลชขาว'], zoom: ['ซูมเข้า'], slide: ['เลื่อนเข้า'] };
 const I = { undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', key: 'M15 7a4 4 0 1 1-3 6.6L6 20H3v-3l6.4-6A4 4 0 0 1 15 7z', x: 'M6 6l12 12M18 6 6 18', play: 'M8 5v14l11-7z', pause: 'M8 5v14M16 5v14', split: 'M12 3v18M8 8H4v8h4M16 8h4v8h-4', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', media: 'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5', text: 'M5 6V4h14v2M12 4v16M9 20h6', adjust: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', sub: 'M3 5h18v14H3zM7 15h6M15 15h2M7 11h2M12 11h5' };
-Object.assign(I, { back: 'M15 5l-7 7 7 7', chat: 'M4 5h16v11H10l-5 4v-4H4z', plus: 'M12 5v14M5 12h14', copy: 'M9 9h11v11H9zM5 15H4V4h11v1' });
+Object.assign(I, { back: 'M15 5l-7 7 7 7', chat: 'M4 5h16v11H10l-5 4v-4H4z', plus: 'M12 5v14M5 12h14', history: 'M4 12a8 8 0 1 0 2.5-5.8L4 8M4 4v4h4M12 8v4l3 2', term: 'M3 5h18v14H3zM7 9l3 3-3 3M13 15h4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1' });
 const LANE = 52;
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(b => b.insertAdjacentHTML('afterbegin', icon(b.dataset.i)));

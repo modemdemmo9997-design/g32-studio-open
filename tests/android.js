@@ -34,6 +34,20 @@ const fs = require('fs');
     console.log('subtitles', lines);
     assert(lines.length, 'no subtitles');
     await shot('5-subtitles.png');
+    // เทอร์มินัล: กดปุ่ม "เปิดใช้" ในกล่องของระบบจริง
+    await page.evaluate(() => document.querySelector('#termBtn').click());
+    await page.click('#termEnable');
+    await wait(2000);
+    await shot('6-terminal-confirm.png');
+    await device.tap({ text: 'เปิดใช้' });
+    await page.waitForSelector('#termOn', { state: 'visible', timeout: 20000 });
+    const term = await page.evaluate(async () => (await runCommand('echo สวัสดี; ffmpeg -version | head -1; yt-dlp --version')).output);
+    console.log('terminal', term);
+    assert(term.includes('สวัสดี') && term.includes('ffmpeg version') && /\d{4}\.\d\d/.test(term), 'terminal: ' + term);
+    await wait(500);
+    await shot('6-terminal.png');
+    await page.click('#termClose');
+
     page.evaluate(() => exportVideo()).catch(e => console.log('export', e.message));
     await wait(30000);
     await shot('6-share.png');

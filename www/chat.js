@@ -138,7 +138,7 @@ async function externalTools() {
 
 /* ---------- แชต ---------- */
 let provider = setting('provider', 'claude'), talk = [], stopper = null;
-const LABEL = { get_project: 'อ่านโปรเจกต์', view_timeline: 'ดูวิดีโอที่ตัด', view_media: 'ดูคลิปต้นฉบับ', add_clip: 'ใส่คลิป', add_text: 'ใส่ข้อความ', update_clip: 'ปรับคลิป', split_clip: 'ตัดคลิป', delete_clips: 'ลบคลิป', set_ratio: 'เปลี่ยนสัดส่วน', make_subtitles: 'ทำซับ', download_link: 'โหลดลิงก์', export_video: 'ส่งออกวิดีโอ', generate_voiceover: 'สร้างเสียงพากย์', generate_image: 'สร้างรูป' };
+const LABEL = { get_project: 'อ่านโปรเจกต์', view_timeline: 'ดูวิดีโอที่ตัด', view_media: 'ดูคลิปต้นฉบับ', add_clip: 'ใส่คลิป', add_text: 'ใส่ข้อความ', update_clip: 'ปรับคลิป', split_clip: 'ตัดคลิป', delete_clips: 'ลบคลิป', set_ratio: 'เปลี่ยนสัดส่วน', make_subtitles: 'ทำซับ', download_link: 'โหลดลิงก์', export_video: 'ส่งออกวิดีโอ', generate_voiceover: 'สร้างเสียงพากย์', generate_image: 'สร้างรูป', run_command: 'รันคำสั่ง', undo: 'เลิกทำ', remove_media: 'ลบสื่อ', list_projects: 'ดูรายการโปรเจกต์', new_project: 'สร้างโปรเจกต์', open_project: 'เปิดโปรเจกต์', rename_project: 'เปลี่ยนชื่อโปรเจกต์', delete_project: 'ลบโปรเจกต์' };
 function bubble(cls, text) {
   const el = document.createElement('div'); el.className = cls; el.textContent = text;
   $('#log').append(el); $('#log').scrollTop = $('#log').scrollHeight;
@@ -164,7 +164,7 @@ async function send(text) {
   bubble('me', text);
   const wait = note('กำลังคิด');
   try {
-    const tools = [...TOOLS, ...await externalTools()];
+    const tools = [...TOOLS.filter(x => !x.terminal || (termState.enabled && termState.ai)), ...await externalTools()];
     P.user(talk, text);
     for (let round = 0; round < 30; round++) {
       $('#log').append(wait);
@@ -178,7 +178,7 @@ async function send(text) {
         try {
           if (stopper.signal.aborted) throw new Error('ผู้ใช้สั่งหยุด');
           note(LABEL[call.name] || call.name);
-          const r = await runTool(tools, call.name, call.args);
+          const r = await runTool(tools, call.name, call.args, P.name);
           out.text = JSON.stringify(r.data ?? { ok: true }).slice(0, 30000); out.images = r.images || [];
         } catch (e) { out.error = true; out.text = e.message; note(e.message); }
         results.push(out);
@@ -232,9 +232,10 @@ $('#mcpCopy').onclick = () => navigator.clipboard.writeText($('#mcpConfig').text
 for (const b of document.querySelectorAll('[data-settings]')) b.onclick = openSettings;
 
 if (window.g32native) window.g32native.onMcp(async ({ method, params }) => {
-  if (method === 'list') return TOOLS.map(x => ({ name: x.name, description: x.description, inputSchema: x.schema }));
+  const open = TOOLS.filter(x => !x.terminal);
+  if (method === 'list') return open.map(x => ({ name: x.name, description: x.description, inputSchema: x.schema }));
   try {
-    const r = await runTool(TOOLS, params.name, params.arguments);
+    const r = await runTool(open, params.name, params.arguments, 'โปรแกรมอื่นผ่าน MCP');
     return { content: [{ type: 'text', text: JSON.stringify(r.data ?? { ok: true }) }, ...(r.images || []).map(data => ({ type: 'image', data, mimeType: 'image/jpeg' }))] };
   } catch (e) { return { content: [{ type: 'text', text: e.message }], isError: true }; }
 });

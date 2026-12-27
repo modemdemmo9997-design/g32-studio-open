@@ -74,9 +74,39 @@ make(['-f', 'lavfi', '-i', 'color=c=navy:s=720x1280', '-i', wavPath, '-c:v', 'li
     await tool('make_subtitles', { clip_id: info.clips[0].id, engine: 'local' });
     await shot('6-subtitles.png');
 
+    // เทอร์มินัล: เปิดและคำสั่งจาก AI ต้องผ่านกล่องยืนยันของระบบ (กดแทนในการทดสอบ)
+    const answer = n => app.evaluate(({ dialog }, n) => { dialog.showMessageBox = async () => ({ response: n }); }, n);
+    const ai = () => page.evaluate(() => runTool(TOOLS, 'run_command', { command: 'echo from-ai' }, 'Claude').then(x => x.data.output, e => e.message));
+    await page.click('#termBtn');
+    await answer(1);
+    await page.click('#termEnable');
+    await page.waitForSelector('#termOn', { state: 'visible' });
+    await page.fill('#termIn', 'echo สวัสดี; ffmpeg -version | Select-Object -First 1');
+    await page.click('#termRun');
+    await page.waitForFunction(() => !termBusy && $('#termOut').textContent.includes('ffmpeg version'), null, { timeout: 60000 });
+    assert((await page.textContent('#termOut')).includes('สวัสดี'), 'thai output');
+    assert((await ai()).includes('ยังไม่ได้อนุญาต'), 'ai blocked by default');
+    await page.check('#termAi');
+    await page.waitForFunction(() => termState.ai);
+    await answer(0);
+    assert((await ai()).includes('ไม่อนุญาต'), 'ai command refused');
+    await answer(1);
+    assert((await ai()).includes('from-ai'), 'ai command approved');
+    await shot('7-terminal.png');
+    await page.click('#termClose');
+    assert(!(await rpc('tools/list')).result.tools.some(t => t.name === 'run_command'), 'terminal must not be on local MCP');
+
+    // ประวัติ AI
+    await page.click('#aiBtn');
+    await page.click('#actBtn');
+    assert(await page.locator('#actList details').count() > 3, 'activity log');
+    await shot('8-activity.png');
+    await page.click('#actClose');
+    await page.click('#aiBtn');
+
     await page.click('#homeBtn');
     await page.waitForSelector('#projects li');
-    await shot('7-home-projects.png');
+    await shot('9-home-projects.png');
     assert(!errors.length, errors.join('\n'));
     console.log('ALL OK');
   } catch (e) {

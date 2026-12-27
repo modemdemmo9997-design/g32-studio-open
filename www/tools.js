@@ -146,7 +146,7 @@ tool('generate_image', 'Create an image with the configured AI service and put i
   } finally { busy(''); }
 });
 
-async function runTool(list, name, args) {
+async function runTool(list, name, args, source = 'แชต') {
   const found = list.find(x => x.name === name);
   if (!found) throw new Error(`ไม่มีคำสั่ง ${name}`);
   if (recorder) throw new Error('กำลังส่งออกวิดีโออยู่ รอให้เสร็จก่อน');
@@ -154,5 +154,10 @@ async function runTool(list, name, args) {
     if (!pid) throw new Error('ยังไม่ได้เปิดโปรเจกต์ ใช้ new_project หรือ open_project ก่อน');
     if (!$('#home').hidden) showEditor();
   }
-  return found.run(args || {});
+  const entry = logStart(source, name, args);
+  try {
+    const r = await found.run(args || {});
+    logEnd(entry, null, r.data);
+    return r;
+  } catch (e) { logEnd(entry, e); throw e; }
 }

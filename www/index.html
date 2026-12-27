@@ -4,10 +4,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data: http: https:; worker-src 'self' blob:">
 <title>G32 Studio</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<div id="splash"><i class="mark"></i><b>G32 Studio</b></div>
+<div id="splash"><img class="mark" src="logo.png" alt=""><b>G32 Studio</b></div>
 <section id="home">
  <div class="wrap">
-  <div class="top"><div class="brand"><i class="mark"></i><b>G32 Studio</b></div><button class="ico" data-settings data-i="key" title="ตั้งค่า" aria-label="ตั้งค่า"></button></div>
+  <div class="top"><div class="brand"><img class="mark" src="logo.png" alt=""><b>G32 Studio</b></div><button class="ico" data-settings data-i="key" title="ตั้งค่า" aria-label="ตั้งค่า"></button></div>
   <h1>วันนี้จะตัดอะไร</h1>
   <div class="new">
    <button data-new="9:16"><i style="width:36px;height:64px"></i><b>แนวตั้ง</b><small>9:16</small></button>
@@ -45,7 +45,7 @@
   <div id="fields"></div>
  </aside>
  <aside id="chat">
-  <div class="head"><h2>ผู้ช่วย AI</h2><span class="grow"></span><button class="ico" data-settings data-i="key" aria-label="ตั้งค่า AI"></button><button class="close ico" data-i="x" aria-label="ปิด"></button></div>
+  <div class="head"><h2>ผู้ช่วย AI</h2><span class="grow"></span><button id="actBtn" class="ico" data-i="history" title="AI ทำอะไรไปบ้าง" aria-label="AI ทำอะไรไปบ้าง"></button><button class="ico" data-settings data-i="key" aria-label="ตั้งค่า AI"></button><button class="close ico" data-i="x" aria-label="ปิด"></button></div>
   <div class="pick" id="providers" role="group" aria-label="เลือกบริการ AI"><button data-v="claude">Claude</button><button data-v="gemini">Gemini</button><button data-v="openai">ChatGPT</button></div>
   <div id="log" aria-live="polite"></div>
   <div id="ideas"><p class="note">พิมพ์สั่งเป็นภาษาไทยได้เลย เช่น</p><button>ทำซับไทยให้คลิปนี้</button><button>ดูคลิปแล้วตัดช่วงน่าเบื่อออก</button><button>ใส่ข้อความเปิดคลิปให้น่าสนใจ</button></div>
@@ -69,6 +69,7 @@
  <button id="sub" data-i="sub">ซับไทย</button>
  <button id="aiBtn" data-i="chat">ผู้ช่วย AI</button>
  <button data-open="inspect" data-i="adjust">ปรับแต่ง</button>
+ <button id="termBtn" data-i="term" hidden>เทอร์มินัล</button>
 </footer>
 <dialog id="settings"><form method="dialog">
  <h2>ตั้งค่า</h2>
@@ -97,10 +98,28 @@
  <h2 id="askTitle"></h2><p id="askBody"></p><input id="askInput" aria-label="ชื่อ" maxlength="80">
  <menu><button type="button" id="askNo">ยกเลิก</button><button value="ok" id="askOk" class="primary">ตกลง</button></menu>
 </form></dialog>
+<dialog id="activity" class="sheet">
+ <div class="head"><h2>AI ทำอะไรไปบ้าง</h2><span class="grow"></span><button type="button" id="actClear">ล้าง</button><button type="button" id="actClose" class="ico" data-i="x" aria-label="ปิด"></button></div>
+ <div id="actList"></div>
+</dialog>
+<dialog id="term" class="sheet">
+ <div class="head"><h2>เทอร์มินัล</h2><span class="grow"></span><button type="button" id="termClear">ล้างจอ</button><button type="button" id="termClose" class="ico" data-i="x" aria-label="ปิด"></button></div>
+ <div id="termOff"><p>เทอร์มินัลปิดอยู่ คำสั่งในนี้แก้และลบไฟล์ได้จริง เปิดเมื่อรู้ว่าจะทำอะไร</p><button type="button" id="termEnable" class="primary">เปิดใช้เทอร์มินัล</button></div>
+ <div id="termOn" hidden>
+  <pre id="termOut" aria-live="polite"></pre>
+  <div id="termQuick"><button type="button">ls</button><button type="button">ffmpeg -version</button><button type="button">yt-dlp --version</button></div>
+  <small id="termCwd"></small>
+  <form id="termForm"><input id="termIn" aria-label="คำสั่ง" placeholder="พิมพ์คำสั่ง" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="termRun" class="primary">รัน</button></form>
+  <label class="check"><input id="termAi" type="checkbox">ให้ AI ในแชตเสนอคำสั่งได้ (แอปถามคุณก่อนรันทุกครั้ง)</label>
+  <button type="button" id="termDisable">ปิดเทอร์มินัล</button>
+ </div>
+</dialog>
 <div id="busy" hidden><p id="busyText"></p><progress id="bar" max="1"></progress><button id="cancel">ยกเลิก</button></div>
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
 <script src="tools.js"></script>
 <script src="chat.js"></script>
+<script src="activity.js"></script>
+<script src="terminal.js"></script>
 <script src="home.js"></script>
 </body></html>

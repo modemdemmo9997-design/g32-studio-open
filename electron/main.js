@@ -20,7 +20,10 @@ app.whenReady().then(() => {
   protocol.handle('app', async req => {
     const file = path.join(root, decodeURIComponent(new URL(req.url).pathname));
     if (!file.startsWith(root + path.sep)) return new Response('', { status: 404 });
-    try { return new Response(await fs.promises.readFile(file), { headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } }); }
+    const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    // บนคอมมีเทอร์มินัล จึงห้ามสคริปต์ที่แทรกในหน้าโดยตรง
+    if (file.endsWith('index.html')) headers['content-security-policy'] = "script-src 'self' 'wasm-unsafe-eval' blob:; object-src 'none'; base-uri 'none'";
+    try { return new Response(await fs.promises.readFile(file), { headers }); }
     catch (e) { return new Response('', { status: 404 }); }
   });
   win = new BrowserWindow({
@@ -35,6 +38,7 @@ app.whenReady().then(() => {
   applyMcp(readConfig());
 });
 app.on('window-all-closed', () => app.quit());
+require('./terminal.js')(() => win, path.dirname(bin('ffmpeg.exe')));
 
 /* ---------- โหลดคลิปจากลิงก์ ---------- */
 ipcMain.handle('download', async (_e, url) => {

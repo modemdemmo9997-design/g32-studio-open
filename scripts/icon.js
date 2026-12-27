@@ -1,52 +1,37 @@
-// วาดไอคอน (สี่เหลี่ยมมนสีดำ + สามเหลี่ยมเล่น) โดยไม่พึ่งไลบรารีภาพ
-const fs = require('fs'), zlib = require('zlib'), path = require('path');
-const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
-function chunk(type, data) {
-  const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8);
-  out.writeUInt32BE(data.length, 0); body.copy(out, 4);
-  let c = 0xffffffff;
-  for (const b of body) c = CRC[(c ^ b) & 255] ^ (c >>> 8);
-  out.writeUInt32BE((c ^ 0xffffffff) >>> 0, body.length + 4);
-  return out;
-}
-function png(w, h, pixel) {
-  const raw = Buffer.alloc((w * 4 + 1) * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set(pixel(x, y), y * (w * 4 + 1) + 1 + x * 4);
-  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 6;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
-}
-const inSquare = (u, v) => { const r = .24, dx = Math.max(r - u, u - (1 - r), 0), dy = Math.max(r - v, v - (1 - r), 0); return u >= 0 && u <= 1 && v >= 0 && v <= 1 && dx * dx + dy * dy <= r * r; };
-const inPlay = (u, v) => u >= .38 && u <= .71 && Math.abs(v - .5) <= (.71 - u) * .606;
-// box คือขนาดของสี่เหลี่ยมเทียบกับด้านสั้นของภาพ
-function mark(w, h, box, background) {
-  const side = Math.min(w, h) * box, x0 = (w - side) / 2, y0 = (h - side) / 2, bg = background ? 255 : 0;
-  return png(w, h, (x, y) => {
-    if (x + 1 < x0 || x > x0 + side || y + 1 < y0 || y > y0 + side) return [bg, bg, bg, bg];
-    let dark = 0, light = 0;
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      const u = (x + (i + .5) / 4 - x0) / side, v = (y + (j + .5) / 4 - y0) / side;
-      if (inPlay(u, v)) light++; else if (inSquare(u, v)) dark++;
-    }
-    const cover = (dark + light) / 16;
-    if (background) { const c = Math.round(255 * (1 - cover) + (light * 255 + dark * 17) / 16); return [c, c, c, 255]; }
-    const c = cover ? Math.round((light * 255 + dark * 17) / (dark + light)) : 0;
-    return [c, c, c, Math.round(255 * cover)];
-  });
-}
-fs.mkdirSync('build', { recursive: true });
-fs.writeFileSync('build/icon.png', mark(512, 512, .92));
+// สร้างไอคอนและหน้าเปิดแอปทุกขนาดจากโลโก้ assets/logo.jpg ถ้าไม่มีไฟล์นี้ (เช่นรีโปที่ fork ไป) จะวาดไอคอนเริ่มต้น
+const fs = require('fs'), path = require('path'), sharp = require('sharp');
+const source = 'assets/logo.jpg', BACK = '#171d27';
+let logo;
+const svg = (size, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${body}</svg>`);
+const cut = async (size, shape) => sharp(await sharp(logo).resize(size, size).ensureAlpha().toBuffer()).composite([{ input: svg(size, shape), blend: 'dest-in' }]).png().toBuffer();
+const rounded = size => cut(size, `<rect width="${size}" height="${size}" rx="${size * .15}" fill="#fff"/>`);
+const onBack = async (size, scale, circle) => {
+  const inner = Math.round(size * scale), r = inner / 2;
+  const soft = await cut(inner, `<defs><radialGradient id="g"><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="${r}" cy="${r}" r="${r * 1.12}" fill="url(#g)"/>`);
+  const back = circle ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${BACK}"/>` : '';
+  return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([...(circle ? [{ input: svg(size, back) }] : []), { input: soft, gravity: 'center' }]).png().toBuffer();
+};
 
-const res = 'android/app/src/main/res';
-if (fs.existsSync(res)) {
+(async () => {
+  if (!fs.existsSync(source)) return require('./icon-default.js');
+  logo = await sharp(source).extract({ left: 173, top: 173, width: 678, height: 678 }).png().toBuffer();
+  fs.mkdirSync('build', { recursive: true });
+  fs.writeFileSync('build/icon.png', await rounded(512));
+  fs.writeFileSync('www/logo.png', await rounded(256));
+  const res = 'android/app/src/main/res';
+  if (!fs.existsSync(res)) return;
   for (const [dpi, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
-    for (const name of ['ic_launcher', 'ic_launcher_round']) fs.writeFileSync(`${res}/mipmap-${dpi}/${name}.png`, mark(size, size, .92));
-    fs.writeFileSync(`${res}/mipmap-${dpi}/ic_launcher_foreground.png`, mark(size * 108 / 48, size * 108 / 48, .5));
+    fs.writeFileSync(`${res}/mipmap-${dpi}/ic_launcher.png`, await rounded(size));
+    fs.writeFileSync(`${res}/mipmap-${dpi}/ic_launcher_round.png`, await onBack(size, .86, true));
+    fs.writeFileSync(`${res}/mipmap-${dpi}/ic_launcher_foreground.png`, await onBack(size * 108 / 48, .64));
   }
-  fs.rmSync(`${res}/mipmap-anydpi-v26`, { recursive: true, force: true });
-  for (const dir of fs.readdirSync(res)) {
-    const file = path.join(res, dir, 'splash.png');
-    if (!fs.existsSync(file)) continue;
-    const old = fs.readFileSync(file);
-    fs.writeFileSync(file, mark(old.readUInt32BE(16), old.readUInt32BE(20), .22, true));
-  }
-}
+  const xml = '<?xml version="1.0" encoding="utf-8"?>\n';
+  for (const name of ['ic_launcher', 'ic_launcher_round'])
+    fs.writeFileSync(`${res}/mipmap-anydpi-v26/${name}.xml`, `${xml}<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@color/ic_launcher_background"/>\n  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n`);
+  fs.writeFileSync(`${res}/values/ic_launcher_background.xml`, `${xml}<resources><color name="ic_launcher_background">${BACK}</color></resources>\n`);
+  for (const dir of fs.readdirSync(res)) fs.rmSync(path.join(res, dir, 'splash.png'), { force: true });
+  fs.mkdirSync(`${res}/drawable-nodpi`, { recursive: true });
+  fs.writeFileSync(`${res}/drawable-nodpi/g32_logo.png`, await rounded(384));
+  fs.writeFileSync(`${res}/drawable/splash.xml`, `${xml}<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n  <item android:drawable="@android:color/white"/>\n  <item><bitmap android:gravity="center" android:src="@drawable/g32_logo"/></item>\n</layer-list>\n`);
+})().catch(e => { console.error(e); process.exit(1); });
