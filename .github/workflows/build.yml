@@ -81,6 +81,8 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm install && npm install --no-save playwright@1
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      # ตัวช่วยของ Playwright สำหรับแตะปุ่มในกล่องยืนยันของ Android
+      - run: npx playwright install android
       - run: npx cap add android && node scripts/android.js && npx cap sync android
         env: { G32_X86: "1" }
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
