@@ -2,6 +2,9 @@
 const { _android } = require('playwright');
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
 
 (async () => {
   fs.mkdirSync('shots', { recursive: true });
@@ -51,6 +54,26 @@ const fs = require('fs');
     await wait(500);
     await shot('6-terminal.png');
     await page.click('#termClose');
+
+    // เสียงพากย์และเพลงจากคอม: มือถือจำลองต่อเซิร์ฟเวอร์บนเครื่องแม่ผ่าน http (10.0.2.2)
+    const audio = spawn('python3', ['-u', 'tests/fake_audio/run.py'], { stdio: 'inherit' });
+    try {
+      const tokenFile = path.join(os.homedir(), '.g32_audio_token');
+      for (let i = 0; i < 50 && !fs.existsSync(tokenFile); i++) await wait(200);
+      await wait(1500);
+      const made = await page.evaluate(async token => {
+        localStorage.setItem('g32-aud-engine', 'local'); localStorage.setItem('g32-aud-url', 'http://10.0.2.2:8808'); localStorage.setItem('g32-aud-token', token);
+        const voice = (await runTool(TOOLS, 'generate_voiceover', { text: 'สวัสดีครับ' })).data;
+        const song = (await runTool(TOOLS, 'generate_music', { prompt: 'calm' })).data;
+        return { voice, song };
+      }, fs.readFileSync(tokenFile, 'utf8').trim());
+      console.log('audio', JSON.stringify(made));
+      assert(made.voice.type === 'audio' && Math.abs(made.voice.duration - 2) < .2 && made.song.type === 'audio', 'audio from computer ' + JSON.stringify(made));
+      await page.evaluate(() => openAudio('music'));
+      await wait(800);
+      await shot('6-audio-window.png');
+      await page.click('#audClose');
+    } finally { audio.kill(); }
 
     page.evaluate(() => exportVideo()).catch(e => console.log('export', e.message));
     await wait(30000);

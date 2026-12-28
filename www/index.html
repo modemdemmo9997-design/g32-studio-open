@@ -66,7 +66,7 @@
  <div id="dockTools">
   <div data-cat="cut"><button type="button" id="split" title="ตัดตรงเส้นเล่น (S)" data-i="split">ตัด</button><button type="button" data-act="ripple" data-i="ripple">ลบแล้วชิด</button><button type="button" data-act="head" data-i="head">ตัดหัว</button><button type="button" data-act="tail" data-i="tail">ตัดท้าย</button><button type="button" id="copy" data-i="copy">คัดลอก</button><button type="button" id="del" title="ลบ (Delete)" data-i="trash">ลบ</button><button type="button" data-sec-open="time" data-i="speed">ความเร็ว</button><button type="button" data-act="freeze" data-i="freeze">หยุดภาพ</button><button type="button" data-act="silence" data-i="silence">ตัดช่วงเงียบ</button><button type="button" data-sec-open="" data-i="adjust">ปรับทั้งหมด</button></div>
   <div data-cat="look"><button type="button" data-act="photo" class="photoOnly" data-i="plus">เพิ่มรูป</button><button type="button" data-sec-open="color" data-i="filter">สีและฟิลเตอร์</button><button type="button" data-sec-open="crop" data-i="crop">ครอป</button><button type="button" data-sec-open="place" data-i="rotate">หมุนและขนาด</button><button type="button" data-sec-open="effect" data-i="spark">เอฟเฟกต์</button><button type="button" data-sec-open="layer" data-i="layers">โปร่งและผสม</button><button type="button" data-sec-open="trans" class="videoOnly" data-i="trans">ทรานสิชัน</button><button type="button" data-act="up" data-i="up">ขึ้นชั้น</button><button type="button" data-act="down" data-i="down">ลงชั้น</button><button type="button" data-act="image" data-i="wand">สร้างรูป AI</button><button type="button" data-copy class="photoOnly" data-i="copy">คัดลอก</button><button type="button" data-del class="photoOnly" data-i="trash">ลบ</button></div>
-  <div data-cat="sound"><button type="button" data-sec-open="sound" data-i="volume">ความดัง</button><button type="button" data-sec-open="time" data-i="fade">เฟดเสียง</button><button type="button" data-act="detach" data-i="detach">แยกเสียง</button><button type="button" data-act="silence" data-i="silence">ตัดช่วงเงียบ</button><button type="button" data-act="voice" data-i="mic">พากย์ด้วย AI</button><button type="button" data-act="photo" data-i="plus">เพิ่มเพลง</button></div>
+  <div data-cat="sound"><button type="button" data-sec-open="sound" data-i="volume">ความดัง</button><button type="button" data-sec-open="time" data-i="fade">เฟดเสียง</button><button type="button" data-act="detach" data-i="detach">แยกเสียง</button><button type="button" data-act="silence" data-i="silence">ตัดช่วงเงียบ</button><button type="button" data-act="voice" data-i="mic">พากย์ด้วย AI</button><button type="button" data-act="music" data-i="music">สร้างเพลง AI</button><button type="button" data-act="photo" data-i="plus">เพิ่มเพลง</button></div>
   <div data-cat="text"><button type="button" id="addText" data-i="text">ใส่ข้อความ</button><button type="button" id="sub" class="videoOnly" data-i="sub">ซับไทย</button><button type="button" data-sec-open="text" data-i="adjust">สไตล์ข้อความ</button></div>
  </div>
 </nav>
@@ -99,7 +99,7 @@
  <h3>ซับอัตโนมัติ</h3>
  <label>ถอดเสียงด้วย<select id="s-stt"><option value="local">ในเครื่อง (ฟรี โหลดตัวถอดเสียงครั้งแรก)</option><option value="gemini">Gemini (ต้องมีคีย์)</option></select></label>
  <label>ตัวถอดเสียงในเครื่อง<select id="s-whisper"><option value="supersuphot/distill-whisper-th-small-timestamped">ไทยรุ่นเบา (เหมาะกับมือถือ)</option><option value="phagehunter/whisper-th-small-onnx">ไทยรุ่นแม่น ไฟล์ใหญ่กว่า (เหมาะกับคอม)</option></select></label>
- <h3>เสียงพากย์และรูป</h3>
+ <h3>สร้างรูป</h3>
  <label>สร้างด้วย<select id="s-gen"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>
  <h3>เชื่อมบริการอื่นด้วย MCP</h3>
  <label>บรรทัดละหนึ่งบริการ: ชื่อ ที่อยู่ โทเคน(ถ้ามี)<textarea id="s-mcp-servers" rows="3" placeholder="poster https://example.com/mcp"></textarea></label>
@@ -117,6 +117,30 @@
  <div id="expPhoto"><p class="note">ชนิดไฟล์</p><div class="pick"><button type="button" data-set="format" data-v="image/jpeg">JPG ไฟล์เล็ก</button><button type="button" data-set="format" data-v="image/png">PNG คมชัด</button></div></div>
  <menu><button type="button" id="exportNo">ยกเลิก</button><button type="button" id="exportGo" class="primary">บันทึกไฟล์</button></menu>
 </form></dialog>
+<dialog id="audioDlg" class="sheet">
+ <div class="head"><h2>เสียงจาก AI</h2><span class="grow"></span><button type="button" id="audClose" class="ico" data-i="x" aria-label="ปิด"></button></div>
+ <div class="pick" id="audKind"><button type="button" data-v="voice">พากย์เสียง</button><button type="button" data-v="music">สร้างเพลง</button></div>
+ <label>สร้างด้วย<select id="audEngine"><option value="gemini">Gemini (ใช้คีย์ของคุณ)</option><option value="local">คอมของฉัน (ฟรี)</option></select></label>
+ <div data-engine="local" id="audServer">
+  <label>ที่อยู่ของคอม<input id="audUrl" inputmode="url" autocapitalize="off" placeholder="http://192.168.1.10:8808"></label>
+  <label>โทเคน<input id="audToken" type="password" autocomplete="off"></label>
+  <button type="button" id="audTest">ลองต่อ</button><small id="audState" aria-live="polite"></small>
+  <p class="note">บนคอมที่มีการ์ดจอ NVIDIA ให้รันไฟล์ local/g32_audio_server.py จาก github.com/modemdemmo9997-design/g32-studio-open</p>
+ </div>
+ <div data-for="voice">
+  <label>ข้อความที่จะพากย์<textarea id="audText" rows="4" maxlength="2000"></textarea></label>
+  <label data-engine="gemini">เสียง<select id="audVoice"></select></label>
+  <label>น้ำเสียง (ไม่ใส่ก็ได้)<input id="audStyle" maxlength="200" placeholder="เช่น เล่านิทาน อบอุ่น ช้าๆ"></label>
+ </div>
+ <div data-for="music">
+  <label>อยากได้เพลงแบบไหน<textarea id="audPrompt" rows="3" maxlength="1000" placeholder="เช่น บีตสนุกๆ สำหรับคลิปเกม"></textarea></label>
+  <label class="check"><input id="audInstr" type="checkbox" checked>ดนตรีอย่างเดียว ไม่มีเสียงร้อง</label>
+  <label id="audLyricsBox">เนื้อเพลง<textarea id="audLyrics" rows="4" maxlength="3000"></textarea></label>
+  <label>ความยาวประมาณ<select id="audLength"><option value="45">45 วินาที</option><option value="60" selected>1 นาที</option><option value="120">2 นาที</option><option value="180">3 นาที</option></select></label>
+ </div>
+ <p class="note" id="audNote"></p>
+ <button type="button" id="audGo" class="primary">สร้าง</button>
+</dialog>
 <dialog id="askDlg"><form method="dialog">
  <h2 id="askTitle"></h2><p id="askBody"></p><input id="askInput" aria-label="ชื่อ" maxlength="80">
  <menu><button type="button" id="askNo">ยกเลิก</button><button value="ok" id="askOk" class="primary">ตกลง</button></menu>
@@ -146,6 +170,7 @@
 <script src="chat.js"></script>
 <script src="activity.js"></script>
 <script src="terminal.js"></script>
+<script src="audio.js"></script>
 <script src="look.js"></script>
 <script src="home.js"></script>
 </body></html>

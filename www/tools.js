@@ -135,14 +135,14 @@ tool('delete_project', 'Delete a saved project. Asks the user to confirm.', { pr
   if (current || !$('#home').hidden) await showHome();
   return { data: { deleted: p.name } };
 }, true);
-tool('generate_voiceover', 'Create a spoken voiceover from text with the configured AI service and place it on the timeline.', { text: str('words to speak'), start: num('timeline seconds') }, ['text'], async a => {
-  busy('กำลังสร้างเสียงพากย์');
-  try {
-    const [m] = await importFiles([await voiceFile(String(a.text))], false);
-    const c = addClip(m);
-    c.start = clamp(a.start || 0, 0, 36000); c.layer = -1; c.layer = freeLayer(1, c.start, c.dur); refresh();
-    return { data: brief(c) };
-  } finally { busy(''); }
+tool('generate_voiceover', 'Create a spoken voiceover from text with the configured AI service and place it on the timeline.', { text: str('words to speak'), style: str('how to say it, e.g. warm, excited, slow'), voice: str('cloud voice: Kore, Puck, Charon, Aoede, Leda, Fenrir, Sulafat or Enceladus'), start: num('timeline seconds') }, ['text'], async a => {
+  const file = await whileMaking('กำลังสร้างเสียงพากย์', signal => voiceFile(String(a.text), { voice: a.voice, style: String(a.style || ''), signal }));
+  return { data: brief(await placeSound(file, a.start, false)) };
+});
+tool('generate_music', 'Create background music with the configured AI service (the cloud one costs money) and place it on the timeline, quieter and trimmed to the video.', { prompt: str('style, mood, instruments'), seconds: num('length in seconds'), instrumental: { type: 'boolean', description: 'no vocals, default true' }, lyrics: str('only when instrumental is false'), start: num('timeline seconds') }, ['prompt'], async (a, source) => {
+  if (source !== 'ปุ่มในแอป' && audioEngine() === 'gemini' && !await ask('AI ขอสร้างเพลงด้วย Lyria 4', { body: 'คิดเงินกับคีย์ของคุณประมาณ 0.10 ดอลลาร์', ok: 'สร้าง' })) throw new Error('ผู้ใช้ไม่อนุญาต');
+  const file = await whileMaking('กำลังสร้างเพลง', signal => musicFile({ prompt: String(a.prompt), lyrics: String(a.lyrics || ''), instrumental: a.instrumental !== false, seconds: clamp(a.seconds || 60, 10, 300), signal }));
+  return { data: brief(await placeSound(file, a.start, true)) };
 });
 tool('generate_image', 'Create an image with the configured AI service and put it on the timeline.', { prompt: str('what to draw'), start: num('timeline seconds'), duration: num('seconds') }, ['prompt'], async a => {
   busy('กำลังสร้างรูป');
@@ -166,7 +166,7 @@ async function runTool(list, name, args, source = 'แชต') {
   }
   const entry = logStart(source, name, args);
   try {
-    const r = await found.run(args || {});
+    const r = await found.run(args || {}, source);
     logEnd(entry, null, r.data);
     return r;
   } catch (e) { logEnd(entry, e); throw e; }

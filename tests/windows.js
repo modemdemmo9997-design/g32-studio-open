@@ -1,9 +1,10 @@
 // ทดสอบแอป Windows ที่ build แล้ว (รันใน GitHub Actions)
 const { _electron } = require('playwright');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const assert = require('assert');
 const fs = require('fs');
 const http = require('http');
+const os = require('os');
 const path = require('path');
 
 const ffmpeg = path.resolve('bin/ffmpeg.exe');
@@ -122,6 +123,23 @@ make(['-f', 'lavfi', '-i', 'color=c=navy:s=720x1280', '-i', wavPath, '-c:v', 'li
     const made = JSON.parse((await tool('get_project'))[0].text).clips;
     assert(made.length === 4, 'clips after freeze and detach ' + made.length);
     for (const look of ['b', 'c', 'a']) { await page.evaluate(l => setLook(l), look); await shot(`9-look-${look}.png`); }
+
+    // เสียงพากย์และเพลงจากคอม: เปิดเซิร์ฟเวอร์ตัวจริง ใช้โมเดลปลอมเพราะ CI ไม่มีการ์ดจอ
+    const audio = spawn(process.platform === 'win32' ? 'python' : 'python3', ['-u', 'tests/fake_audio/run.py'], { stdio: 'inherit' });
+    try {
+      const tokenFile = path.join(os.homedir(), '.g32_audio_token');
+      for (let i = 0; i < 50 && !fs.existsSync(tokenFile); i++) await page.waitForTimeout(200);
+      await page.waitForTimeout(1500);
+      await page.evaluate(token => { localStorage.setItem('g32-aud-engine', 'local'); localStorage.setItem('g32-aud-url', 'http://127.0.0.1:8808'); localStorage.setItem('g32-aud-token', token); }, fs.readFileSync(tokenFile, 'utf8').trim());
+      const voice = JSON.parse((await tool('generate_voiceover', { text: 'สวัสดีครับ' }))[0].text);
+      assert(voice.type === 'audio' && Math.abs(voice.duration - 2) < 0.2, 'local voice ' + JSON.stringify(voice));
+      const song = JSON.parse((await tool('generate_music', { prompt: 'calm' }))[0].text);
+      assert(song.type === 'audio' && song.duration > 1, 'local music ' + JSON.stringify(song));
+      await page.click('footer [data-tab="sound"]');
+      await page.click('#dock [data-act="voice"]');
+      await shot('9-audio-window.png');
+      await page.click('#audClose');
+    } finally { audio.kill(); }
 
     // โหมดแต่งรูป
     await page.click('#homeBtn');

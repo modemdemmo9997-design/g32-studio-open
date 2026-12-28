@@ -7,7 +7,7 @@ const edit = (file, from, to) => {
   fs.writeFileSync(file, text.replace(from, to));
 };
 for (const name of fs.readdirSync('native/android')) fs.copyFileSync(`native/android/${name}`, `${app}/src/main/java/com/g32/studio/${name}`);
-edit(`${app}/src/main/AndroidManifest.xml`, /<application\b/, '<application android:extractNativeLibs="true"');
+edit(`${app}/src/main/AndroidManifest.xml`, /<application\b/, '<application android:extractNativeLibs="true" android:usesCleartextTraffic="true"'); // ให้ต่อคอมในวง Wi-Fi ผ่าน http ได้
 edit('android/variables.gradle', /minSdkVersion = \d+/, 'minSdkVersion = 24');
 const abis = process.env.G32_X86 ? '"x86_64"' : '"arm64-v8a"';
 fs.appendFileSync(`${app}/build.gradle`, `

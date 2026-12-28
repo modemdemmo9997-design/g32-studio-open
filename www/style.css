@@ -160,10 +160,10 @@ main.chatting>#chat{display:flex}
 #chatForm button{flex:none}
 /* ตั้งค่า */
 #settings{width:min(460px,94vw);max-height:88dvh}
-#settings label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-#settings input,#settings select,#settings textarea{font-size:14px;color:var(--ink)}
+#settings label,#audioDlg label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+#settings input,#settings select,#settings textarea,#audioDlg input,#audioDlg select,#audioDlg textarea{font-size:14px;color:var(--ink)}
 #settings h3{font-size:13px;margin-top:8px}
-#settings select{border:0;border-radius:10px;padding:8px 10px;background:var(--soft)}
+#settings select,#audioDlg select{border:0;border-radius:10px;padding:8px 10px;background:var(--soft)}
 #settings .check{flex-direction:row;align-items:center;gap:9px;color:var(--ink);font-size:13px}
 #settings .check input{width:18px!important;height:18px;accent-color:var(--ink)}
 #mcpInfo{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0}
@@ -274,3 +274,13 @@ body[data-look=a] #log .err,body[data-look=c] #log .err{color:#ff8a80}
  body.photo[data-look=b]{grid-template:"head" auto "main" minmax(0,1fr) "rail" auto "dock" auto/minmax(0,1fr)}
  body[data-look=c]:not(.photo){grid-template:"head" auto "main" minmax(0,1fr) "bar" auto "time" 140px "dock" auto "rail" auto/minmax(0,1fr)}
 }
+
+/* หน้าต่างเสียงจาก AI */
+#audioDlg{height:auto;max-height:90dvh;width:min(520px,96vw);overflow:auto;gap:12px}
+#audioDlg>*{flex:none}
+#audioDlg>div:not(.head):not(.pick),#audioDlg label:not(.check){display:flex;flex-direction:column;gap:6px}
+#audioDlg>div[data-for],#audServer{gap:12px}
+#audioDlg [hidden]{display:none!important}
+#audioDlg label.check{flex-direction:row;align-items:center;gap:9px;color:var(--ink);font-size:13px}
+#audioDlg label.check input{width:18px;height:18px}
+#audState{min-height:1em}

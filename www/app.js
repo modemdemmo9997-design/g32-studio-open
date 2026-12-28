@@ -5,7 +5,7 @@ const FILTERS = { none: ['ปกติ', 'none'], bw: ['ขาวดำ', 'grays
 const TRANS = { none: ['ไม่มี'], fade: ['จางเข้า-ออก'], flash: ['แฟลชขาว'], zoom: ['ซูมเข้า'], slide: ['เลื่อนเข้า'] };
 const I = { undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', key: 'M15 7a4 4 0 1 1-3 6.6L6 20H3v-3l6.4-6A4 4 0 0 1 15 7z', x: 'M6 6l12 12M18 6 6 18', play: 'M8 5v14l11-7z', pause: 'M8 5v14M16 5v14', split: 'M12 3v18M8 8H4v8h4M16 8h4v8h-4', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', media: 'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5', text: 'M5 6V4h14v2M12 4v16M9 20h6', adjust: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', sub: 'M3 5h18v14H3zM7 15h6M15 15h2M7 11h2M12 11h5' };
 Object.assign(I, { ripple: 'M4 6v12M20 6v12M8 12h8M11 9l-3 3 3 3M13 9l3 3-3 3', head: 'M14 4v16M4 8l6 8M10 8l-6 8M18 8v8', tail: 'M10 4v16M14 8l6 8M20 8l-6 8M6 8v8', speed: 'M4 18a8 8 0 1 1 16 0M12 16l4-5', freeze: 'M12 3v18M4 7l16 10M20 7 4 17M9 4l3 2 3-2M9 20l3-2 3 2', silence: 'M3 12h2M7 9v6M11 6v12M15 14l6-6M15 8l6 6', filter: 'M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.5-2.5S13 16 15 16h3c2 0 3-1.5 3-4a9 9 0 0 0-9-9zM7.500 11h.01M10 7.500h.01M15 7.500h.01', crop: 'M7 2v15h15M2 7h15v15', rotate: 'M20 12a8 8 0 1 1-2.5-5.800L20 8M20 4v4h-4', spark: 'M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', trans: 'M3 5h8v14H3zM13 5h8v14h-8zM9 12h6', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', wand: 'M4 20 15 9M17 3v4M15 5h4M20 11v2M19 12h2', volume: 'M4 9v6h4l5 4V5L8 9zM17 8.500a5 5 0 0 1 0 7', fade: 'M3 19 21 5v14z', detach: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 15a3 3 0 1 1-6 0', mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3' });
-Object.assign(I, { back: 'M15 5l-7 7 7 7', chat: 'M4 5h16v11H10l-5 4v-4H4z', plus: 'M12 5v14M5 12h14', history: 'M4 12a8 8 0 1 0 2.5-5.8L4 8M4 4v4h4M12 8v4l3 2', term: 'M3 5h18v14H3zM7 9l3 3-3 3M13 15h4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1' });
+Object.assign(I, { music: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', back: 'M15 5l-7 7 7 7', chat: 'M4 5h16v11H10l-5 4v-4H4z', plus: 'M12 5v14M5 12h14', history: 'M4 12a8 8 0 1 0 2.5-5.8L4 8M4 4v4h4M12 8v4l3 2', term: 'M3 5h18v14H3zM7 9l3 3-3 3M13 15h4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1' });
 const LANE = 52;
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(b => b.insertAdjacentHTML('afterbegin', icon(b.dataset.i)));
@@ -482,7 +482,8 @@ async function deliver(blob, name) {
   }
 }
 let cancelled = false;
-function busy(text, progress) { $('#busy').hidden = !text; $('#busyText').textContent = text || ''; $('#bar').hidden = !progress; $('#cancel').hidden = !progress; $('#bar').value = 0; }
+let busyStop = null;
+function busy(text, progress, stop) { busyStop = stop || null; $('#busy').hidden = !text; $('#busyText').textContent = text || ''; $('#bar').hidden = !progress; $('#cancel').hidden = !progress && !stop; $('#bar').value = 0; }
 let exportDone = null;
 async function exportVideo({ res = 720, fps = 30 } = {}) {
   if (recorder) throw new Error('กำลังส่งออกอยู่');
@@ -624,7 +625,7 @@ $('#undo').onclick = undo;
 $('#addText').onclick = () => addText();
 $('#sub').onclick = autoSub;
 $('#export').onclick = () => openExport();
-$('#cancel').onclick = () => cancelExport();
+$('#cancel').onclick = () => busyStop ? busyStop() : cancelExport();
 for (const b of $('#ratio').children) b.onclick = () => { mark(); S.ratio = b.dataset.v; refresh(); };
 $('#start').onclick = () => $('#file').click();
 function duplicate() {

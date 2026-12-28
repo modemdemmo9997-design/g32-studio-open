@@ -47,13 +47,13 @@ function raise(step) {
 async function askAndRun(title, tool, key) {
   const value = await ask(title, { input: '', max: 2000, ok: 'สร้าง' });
   if (!value) return;
-  await runTool(TOOLS, tool, { [key]: value, ...(tool === 'generate_voiceover' ? { start: t } : {}) }, 'ปุ่มในแอป');
+  await runTool(TOOLS, tool, { [key]: value }, 'ปุ่มในแอป');
 }
 const ACTIONS = {
   ripple: act(() => rippleDelete()), head: act(() => trim('head')), tail: act(() => trim('tail')),
   freeze: act(() => freezeFrame()), detach: act(() => detachAudio()), silence: act(() => removeSilence()),
   up: () => raise(1), down: () => raise(-1), photo: () => $('#file').click(),
-  voice: act(() => askAndRun('พิมพ์ข้อความที่จะพากย์', 'generate_voiceover', 'text')),
+  voice: () => openAudio('voice'), music: () => openAudio('music'),
   image: act(() => askAndRun('อยากได้รูปอะไร', 'generate_image', 'prompt'))
 };
 for (const b of document.querySelectorAll('#dock [data-act]')) b.onclick = ACTIONS[b.dataset.act];

@@ -51,7 +51,7 @@ const PROVIDERS = {
   }
 };
 
-/* ---------- เสียงพากย์และรูป ---------- */
+/* ---------- รูปจาก AI (เสียงอยู่ใน audio.js) ---------- */
 const b64Bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
 async function geminiMedia(model, prompt, config) {
   const key = setting('key-gemini');
@@ -60,20 +60,6 @@ async function geminiMedia(model, prompt, config) {
   const part = d.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
   if (!part) throw new Error('บริการไม่ส่งไฟล์กลับมา');
   return part.inlineData;
-}
-async function voiceFile(text) {
-  if (setting('gen', 'gemini') === 'openai') {
-    const key = setting('key-openai');
-    if (!key) throw new Error('ยังไม่ได้ใส่ OpenAI API key ในตั้งค่า');
-    const res = await fetch('https://api.openai.com/v1/audio/speech', { method: 'POST', headers: openaiHeaders(key), body: JSON.stringify({ model: setting('tts-openai', 'gpt-4o-mini-tts'), voice: 'alloy', input: text }) });
-    if (!res.ok) throw new Error('สร้างเสียงไม่สำเร็จ (' + res.status + ')');
-    return new File([await res.blob()], 'voice.mp3', { type: 'audio/mpeg' });
-  }
-  const out = await geminiMedia(setting('tts-gemini', 'gemini-3.8-flash-tts'), text, { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } });
-  const bytes = b64Bytes(out.data);
-  if (/wav|mpeg|mp3|ogg/.test(out.mimeType)) return new File([bytes], 'voice.wav', { type: out.mimeType });
-  const rate = Number(/rate=(\d+)/.exec(out.mimeType)?.[1] || 24000), pcm = new Int16Array(bytes.buffer, 0, bytes.length >> 1);
-  return new File([wav(Float32Array.from(pcm, v => v / 32768), rate)], 'voice.wav', { type: 'audio/wav' });
 }
 async function imageFile(prompt) {
   if (setting('gen', 'gemini') === 'openai') {
@@ -138,7 +124,7 @@ async function externalTools() {
 
 /* ---------- แชต ---------- */
 let provider = setting('provider', 'claude'), talk = [], stopper = null;
-const LABEL = { get_project: 'อ่านโปรเจกต์', view_timeline: 'ดูวิดีโอที่ตัด', view_media: 'ดูคลิปต้นฉบับ', add_clip: 'ใส่คลิป', add_text: 'ใส่ข้อความ', update_clip: 'ปรับคลิป', split_clip: 'ตัดคลิป', delete_clips: 'ลบคลิป', set_ratio: 'เปลี่ยนสัดส่วน', make_subtitles: 'ทำซับ', download_link: 'โหลดลิงก์', export_video: 'ส่งออกวิดีโอ', generate_voiceover: 'สร้างเสียงพากย์', generate_image: 'สร้างรูป', run_command: 'รันคำสั่ง', undo: 'เลิกทำ', ripple_delete: 'ลบแล้วชิด', freeze_frame: 'หยุดภาพ', detach_audio: 'แยกเสียง', remove_silence: 'ตัดช่วงเงียบ', remove_media: 'ลบสื่อ', list_projects: 'ดูรายการโปรเจกต์', new_project: 'สร้างโปรเจกต์', open_project: 'เปิดโปรเจกต์', rename_project: 'เปลี่ยนชื่อโปรเจกต์', delete_project: 'ลบโปรเจกต์' };
+const LABEL = { get_project: 'อ่านโปรเจกต์', view_timeline: 'ดูวิดีโอที่ตัด', view_media: 'ดูคลิปต้นฉบับ', add_clip: 'ใส่คลิป', add_text: 'ใส่ข้อความ', update_clip: 'ปรับคลิป', split_clip: 'ตัดคลิป', delete_clips: 'ลบคลิป', set_ratio: 'เปลี่ยนสัดส่วน', make_subtitles: 'ทำซับ', download_link: 'โหลดลิงก์', export_video: 'ส่งออกวิดีโอ', generate_music: 'สร้างเพลง', generate_voiceover: 'สร้างเสียงพากย์', generate_image: 'สร้างรูป', run_command: 'รันคำสั่ง', undo: 'เลิกทำ', ripple_delete: 'ลบแล้วชิด', freeze_frame: 'หยุดภาพ', detach_audio: 'แยกเสียง', remove_silence: 'ตัดช่วงเงียบ', remove_media: 'ลบสื่อ', list_projects: 'ดูรายการโปรเจกต์', new_project: 'สร้างโปรเจกต์', open_project: 'เปิดโปรเจกต์', rename_project: 'เปลี่ยนชื่อโปรเจกต์', delete_project: 'ลบโปรเจกต์' };
 function bubble(cls, text) {
   const el = document.createElement('div'); el.className = cls; el.textContent = text;
   $('#log').append(el); $('#log').scrollTop = $('#log').scrollHeight;
